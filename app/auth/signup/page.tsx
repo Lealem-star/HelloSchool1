@@ -41,6 +41,7 @@ function SignUpContent() {
     try {
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: fullName.trim(),
@@ -52,13 +53,18 @@ function SignUpContent() {
       const data = await res.json()
       if (!res.ok) {
         if (data.alreadyExists) {
-          router.push(`/student/login?redirect=${encodeURIComponent(redirectUrl)}&identifier=${encodeURIComponent(identifier)}`)
+          router.push(`/student/login?redirect=${encodeURIComponent(redirectUrl)}&identifier=${encodeURIComponent(identifier)}&existing=1`)
           return
         }
         throw new Error(data.error || 'Failed to create student account')
       }
 
-      router.push(redirectUrl)
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('hellotvet_pending_redirect')
+        window.location.assign(redirectUrl)
+      } else {
+        router.push(redirectUrl)
+      }
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please check your inputs.')
     } finally {

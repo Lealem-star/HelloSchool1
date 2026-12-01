@@ -23,12 +23,7 @@ function sanitizeEthiopianPhone(phoneInput?: string | null): string {
 
 export async function POST(request: Request) {
   try {
-    let student = await getCurrentStudent()
-    if (!student) {
-      student = await (prisma as any).student.findFirst({
-        orderBy: { createdAt: 'desc' },
-      }).catch(() => null)
-    }
+    const student = await getCurrentStudent()
 
     if (!student) {
       return NextResponse.json(

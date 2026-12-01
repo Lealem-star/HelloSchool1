@@ -117,12 +117,6 @@ async function verifyAndActivateTransaction(
   }
 
   if (!student) {
-    student = await (prisma as any).student.findFirst({
-      orderBy: { createdAt: 'desc' },
-    }).catch(() => null)
-  }
-
-  if (!student) {
     return {
       success: false,
       error: 'Could not associate verified payment with a student account. Please log in.',

@@ -55,9 +55,9 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
   const browseCatalogRef = useRef<HTMLDivElement>(null)
 
   // Account Form State (Screenshots 1 & 2)
-  const [fullName, setFullName] = useState('Mekonen Alemayehu')
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('+251934551781')
+  const [phone, setPhone] = useState('')
   const [birthDate, setBirthDate] = useState('')
   const [calendarType, setCalendarType] = useState<'EC' | 'GC'>('EC')
   const [gender, setGender] = useState('')
@@ -72,12 +72,12 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
 
   // Security Expandable Cards State (Screenshots 4 & 5)
   const [expandedCard, setExpandedCard] = useState<'password' | 'phone' | 'email' | null>(null)
-  const [oldPassword, setOldPassword] = useState('0934551781')
-  const [newPassword, setNewPassword] = useState('ΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇóΓÇó')
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
 
-  const [currentPhone, setCurrentPhone] = useState('+251934551781')
-  const [newPhone, setNewPhone] = useState('0934551781')
+  const [currentPhone, setCurrentPhone] = useState('')
+  const [newPhone, setNewPhone] = useState('')
 
   const [currentEmail, setCurrentEmail] = useState('')
   const [newEmail, setNewEmail] = useState('')
@@ -92,29 +92,36 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
       if (cachedName) setFullName(cachedName)
     } catch {}
 
-    fetch('/api/student/me')
+    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => res.json())
       .then((data) => {
-        if (data.student) {
-          setStudent(data.student)
-          if (data.student.fullName) setFullName(data.student.fullName)
-          if (data.student.personalEmail || data.student.institutionalEmail) {
-            setEmail(data.student.personalEmail || data.student.institutionalEmail)
+        if (!data.student) {
+          if (typeof window !== 'undefined') {
+            const currentPath = window.location.pathname + window.location.search
+            window.location.replace(`/student/login?redirect=${encodeURIComponent(currentPath || '/student/dashboard')}`)
           }
-          if (data.student.phone) {
-            const rawPhone = data.student.phone
-            const validPhone = rawPhone.includes('@') ? '+251934551781' : rawPhone
-            setPhone(validPhone)
-            setCurrentPhone(validPhone)
-            setOldPassword(validPhone.replace(/[^0-9]/g, ''))
-          }
-          if (data.student.city) setCity(data.student.city)
-          if (data.student.avatarUrl) {
-            setAvatarPreview(data.student.avatarUrl)
-            try {
-              localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
-            } catch {}
-          }
+          return
+        }
+
+        setStudent(data.student)
+        if (data.student.fullName) setFullName(data.student.fullName)
+        if (data.student.personalEmail || data.student.institutionalEmail) {
+          const resolvedEmail = data.student.personalEmail || data.student.institutionalEmail
+          setEmail(resolvedEmail)
+          setCurrentEmail(resolvedEmail)
+        }
+        if (data.student.phone) {
+          const rawPhone = data.student.phone
+          const validPhone = rawPhone.includes('@') ? '' : rawPhone
+          setPhone(validPhone)
+          setCurrentPhone(validPhone)
+        }
+        if (data.student.city) setCity(data.student.city)
+        if (data.student.avatarUrl) {
+          setAvatarPreview(data.student.avatarUrl)
+          try {
+            localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
+          } catch {}
         }
 
         // Combine server digital purchases with any locally saved purchases
@@ -280,8 +287,8 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
       let cleanEmail = email.trim()
       if (cleanPhone.includes('@')) {
         if (!cleanEmail) cleanEmail = cleanPhone
-        cleanPhone = '+251934551781'
-        setPhone(cleanPhone)
+        cleanPhone = ''
+        setPhone('')
       }
 
       if (fullName) {
@@ -1388,7 +1395,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                           type="text"
                           value={oldPassword}
                           onChange={(e) => setOldPassword(e.target.value)}
-                          placeholder="0934551781"
+                          placeholder="Enter current password"
                           className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-700 bg-sky-50/40 dark:bg-sky-950/20 px-3 text-xs text-foreground outline-none focus:border-sky-500 transition"
                         />
                       </div>
@@ -1464,7 +1471,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                           type="text"
                           value={newPhone}
                           onChange={(e) => setNewPhone(e.target.value)}
-                          placeholder="0934551781"
+                          placeholder="Enter current password"
                           className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-700 bg-sky-50/40 dark:bg-sky-950/20 px-3 text-xs text-foreground outline-none focus:border-sky-500 transition"
                         />
                       </div>

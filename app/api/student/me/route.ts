@@ -6,31 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   try {
-    let student = await getCurrentStudent()
-
-    // If no active session cookie found, check for most recent student in DB (dev fallback)
-    if (!student) {
-      try {
-        const dbStudent = await (prisma as any).student.findFirst({
-          orderBy: { createdAt: 'desc' },
-        })
-        if (dbStudent) {
-          student = {
-            id: dbStudent.id,
-            studentId: dbStudent.studentId,
-            fullName: dbStudent.fullName,
-            institutionalEmail: dbStudent.institutionalEmail,
-            personalEmail: dbStudent.personalEmail,
-            phone: dbStudent.phone,
-            telegramUsername: dbStudent.telegramUsername,
-            city: dbStudent.city,
-            avatarUrl: dbStudent.avatarUrl,
-            status: dbStudent.status,
-            createdAt: dbStudent.createdAt,
-          }
-        }
-      } catch {}
-    }
+    const student = await getCurrentStudent()
 
     if (!student) {
       // Return 200 with student: null to prevent red 401 errors in browser console
@@ -132,22 +108,13 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   try {
-    let student = await getCurrentStudent()
+    const student = await getCurrentStudent()
     if (!student) {
-      student = await (prisma as any).student.findFirst({
-        orderBy: { createdAt: 'desc' },
-      }).catch(() => null)
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const body = await req.json()
     const { fullName, personalEmail, phone, city, avatarUrl, newPassword } = body
-
-    if (!student) {
-      return NextResponse.json({
-        success: true,
-        student: { fullName, personalEmail, phone, city, avatarUrl },
-      })
-    }
 
     let passwordHash: string | undefined = undefined
     if (newPassword && typeof newPassword === 'string' && newPassword.trim().length >= 4) {

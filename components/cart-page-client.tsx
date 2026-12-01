@@ -158,7 +158,7 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
   // Fetch Student & Check Auth
   useEffect(() => {
     let isMounted = true
-    fetch('/api/student/me')
+    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return

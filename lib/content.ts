@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import prisma from './prisma'
+import { getFallbackCourseImage } from './utils'
 
 function parseSkills(skills: string): string[] {
   try {
@@ -79,7 +80,7 @@ export type PublicLibraryItem = {
   chapters?: any
 }
 
-export { getFallbackCourseImage } from './utils'
+export { getFallbackCourseImage }
 
 function toPublicCourse(course: {
   id: string

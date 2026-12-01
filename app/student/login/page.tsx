@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -23,6 +23,7 @@ function StudentLoginForm() {
   const redirectParam = searchParams.get('redirect')
   const courseParam = searchParams.get('course')
   const identifierParam = searchParams.get('identifier')
+  const existingParam = searchParams.get('existing')
   const { language } = useLanguage()
   const isAm = language === 'am'
 
@@ -32,6 +33,47 @@ function StudentLoginForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const resolveDestination = () => {
+    const savedRedirect =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('hellotvet_pending_redirect')
+        : null
+    const savedCourse =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('hellotvet_cart_course')
+        : null
+
+    const targetRedirect =
+      redirectParam ||
+      savedRedirect ||
+      (courseParam ? `/cart?course=${encodeURIComponent(courseParam)}` : null) ||
+      (savedCourse ? `/cart?course=${encodeURIComponent(savedCourse)}` : null)
+
+    if (targetRedirect && targetRedirect.startsWith('/')) {
+      return targetRedirect
+    }
+    return '/student/dashboard'
+  }
+
+  // If already signed in, skip the login screen and continue to the destination
+  useEffect(() => {
+    let isMounted = true
+    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!isMounted || !data?.student) return
+        const destination = resolveDestination()
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('hellotvet_pending_redirect')
+          window.location.replace(destination)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      isMounted = false
+    }
+  }, [redirectParam, courseParam])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
@@ -40,6 +82,7 @@ function StudentLoginForm() {
     try {
       const res = await fetch('/api/student/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
       })
@@ -54,30 +97,12 @@ function StudentLoginForm() {
         )
       }
 
-      // Check stored or passed redirect to resume enrollment
-      const savedRedirect =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('hellotvet_pending_redirect')
-          : null
-      const savedCourse =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('hellotvet_cart_course')
-          : null
-
-      const targetRedirect =
-        redirectParam ||
-        savedRedirect ||
-        (courseParam ? `/cart?course=${encodeURIComponent(courseParam)}` : null) ||
-        (savedCourse ? `/cart?course=${encodeURIComponent(savedCourse)}` : null)
-
+      const destination = resolveDestination()
       if (typeof window !== 'undefined') {
         localStorage.removeItem('hellotvet_pending_redirect')
-      }
-
-      if (targetRedirect && targetRedirect.startsWith('/')) {
-        router.push(targetRedirect)
+        window.location.assign(destination)
       } else {
-        router.push('/student/dashboard')
+        router.push(destination)
       }
     } catch (err: any) {
       setError(
@@ -125,6 +150,16 @@ function StudentLoginForm() {
 
           {/* Login Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">
+            {existingParam === '1' && !error && (
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-sky-300">
+                <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                <span>
+                  {isAm
+                    ? 'በዚህ ስልክ ወይም ኢሜይል የተከፈተ አካውንት አለ። እባክዎ ነባር የይለፍ ቃልዎን አስገብተው ይግቡ።'
+                    : 'An account with this phone or email already exists. Please enter your existing password to sign in.'}
+                </span>
+              </div>
+            )}
             {error && (
               <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
                 <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -145,7 +180,7 @@ function StudentLoginForm() {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={
-                      isAm ? '0912345678 ወይም ስም@hellotvet.com' : '0912345678 or name@hellotvet.com'
+                      isAm ? '0912345678 ወይም ስም@hellotechnology.edu.et' : '0912345678 or name@hellotechnology.edu.et'
                     }
                     className="w-full h-10 rounded-xl border border-input bg-background/80 pl-10 pr-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />

@@ -70,7 +70,7 @@ export function LibraryDetailClient({ resource }: LibraryDetailClientProps) {
   // Check student auth state and existing purchase
   useEffect(() => {
     let isMounted = true
-    fetch('/api/student/me')
+    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return

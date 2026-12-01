@@ -216,7 +216,7 @@ export function Header() {
       }
     } catch {}
 
-    fetch('/api/student/me')
+    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return
@@ -227,7 +227,7 @@ export function Header() {
             return {
               ...prev,
               ...data.student,
-              fullName: cachedName || data.student.fullName || prev?.fullName || 'Mekonen Alemayehu',
+              fullName: cachedName || data.student.fullName || prev?.fullName || '',
               avatarUrl: cachedAvatar || data.student.avatarUrl || prev?.avatarUrl || null,
             }
           })
@@ -473,10 +473,10 @@ export function Header() {
                       </div>
                       <div className="overflow-hidden">
                         <p className="text-xs font-bold text-foreground truncate">
-                          {student?.fullName || 'Mekonen Alemayehu'}
+                          {student?.fullName || 'Student'}
                         </p>
                         <p className="text-[10px] text-muted-foreground truncate">
-                          {student?.studentId || 'STU-26-8921'}
+                          {student?.studentId || ''}
                         </p>
                       </div>
                     </div>
