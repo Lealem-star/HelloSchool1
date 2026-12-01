@@ -3,10 +3,8 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react'
 import {
   AlertTriangle,
-  AlertCircle,
   CheckCircle2,
   HelpCircle,
-  Info,
   Trash2,
   X,
 } from 'lucide-react'

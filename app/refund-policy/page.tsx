@@ -2,25 +2,19 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import {
   RefreshCw,
-  Calendar,
   Layers,
   Clock,
-  CheckCircle2,
-  AlertCircle,
   ArrowLeft,
   FileCheck,
   Phone,
-  Mail,
-  MapPin,
-  HelpCircle,
 } from 'lucide-react'
 import { SiteShell } from '@/components/site'
 import { schoolConfig } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Refund, Shift Transfer & Batch Postponement Policy | Hello Technology Training Center',
+  title: 'Refund, Shift Transfer & Batch Postponement Policy | Hello Technology Training',
   description:
-    'Official policies for tuition refunds, cohort shift transfers, and batch postponement at Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል).',
+    'Official policies for tuition refunds, cohort shift transfers, and batch postponement at Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ).',
 }
 
 export default function RefundPolicyPage() {

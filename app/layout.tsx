@@ -12,14 +12,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://helloschool.edu.et
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል | Hello Technology Training Center',
-    template: '%s | Hello Technology Training Center',
+    default: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ | Hello Technology Training',
+    template: '%s | Hello Technology Training',
   },
   description:
-    'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center) — Hands-on accredited technical training in smartphone repair, computer maintenance, electrical installation, TV repair, coding, video editing, and industrial equipment in Bahir Dar, Ethiopia.',
+    'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training) — Hands-on accredited technical training in smartphone repair, computer maintenance, electrical installation, TV repair, coding, video editing, and industrial equipment in Bahir Dar, Ethiopia.',
   keywords: [
-    'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል',
-    'Hello Technology Training Center',
+    'ሄሎ ቴክኖሎጂ ማሰልጠኛ',
+    'Hello Technology Training',
     'ሄሎ የቴክኒክና ሙያ ማሰልጠኛ',
     'Hello TVET',
     'electronics repair school Ethiopia',
@@ -29,9 +29,9 @@ export const metadata: Metadata = {
     'electronics troubleshooting',
     'Bahir Dar technical vocational training',
   ],
-  authors: [{ name: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center)', url: SITE_URL }],
-  creator: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center)',
-  publisher: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center)',
+  authors: [{ name: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training)', url: SITE_URL }],
+  creator: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training)',
+  publisher: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training)',
   alternates: {
     canonical: '/',
   },
@@ -39,28 +39,28 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'am_ET',
     url: '/',
-    title: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል | Hello Technology Training Center',
+    title: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ | Hello Technology Training',
     description:
-      'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center) — Hands-on accredited technical training in smartphone repair, computer maintenance, and electronics diagnostics in Bahir Dar, Ethiopia.',
-    siteName: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center)',
+      'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training) — Hands-on accredited technical training in smartphone repair, computer maintenance, and electronics diagnostics in Bahir Dar, Ethiopia.',
+    siteName: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training)',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል | Hello Technology Training Center',
+    title: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ | Hello Technology Training',
     description:
-      'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center) — Hands-on accredited technical training in smartphone repair, computer maintenance, and electronics diagnostics in Bahir Dar, Ethiopia.',
+      'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training) — Hands-on accredited technical training in smartphone repair, computer maintenance, and electronics diagnostics in Bahir Dar, Ethiopia.',
     creator: '@helloschool_et',
     site: '@helloschool_et',
   },
   icons: {
     icon: [
       {
-        url: '/images/helloschool.jpg',
+        url: '/images/helloschool.jpg?v=2',
         type: 'image/jpeg',
       },
     ],
-    apple: '/images/helloschool.jpg',
-    shortcut: '/images/helloschool.jpg',
+    apple: '/images/helloschool.jpg?v=2',
+    shortcut: '/images/helloschool.jpg?v=2',
   },
 }
 
@@ -116,7 +116,7 @@ export default function RootLayout({
           </div>
           <ChatBot />
           <CookieBanner />
-          {process.env.NODE_ENV === 'production' && <Analytics />}
+          {Boolean(process.env.VERCEL) && <Analytics />}
         </AppProviders>
       </body>
     </html>

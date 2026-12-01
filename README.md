@@ -1,6 +1,6 @@
-# ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል | Hello Technology Training Center
+# ሄሎ ቴክኖሎጂ ማሰልጠኛ | Hello Technology Training
 
-Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል) is an accredited technical education and vocational training website for practical workbench education in mobile phone repair, computer maintenance, electronics, electrical installation, coding, video editing, and industrial troubleshooting in Bahir Dar, Ethiopia.
+Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) is an accredited technical education and vocational training website for practical workbench education in mobile phone repair, computer maintenance, electronics, electrical installation, coding, video editing, and industrial troubleshooting in Bahir Dar, Ethiopia.
 
 ## Stack
 

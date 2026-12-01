@@ -1,42 +1,25 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useMemo, useState, useRef, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import { useLanguage } from '@/components/language-provider'
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   CircuitBoard,
   Clock,
-  Download,
-  ExternalLink,
-  Eye,
-  FileText,
-  Filter,
   Search,
-  Sparkles,
   Video,
   X,
-  Zap,
   Lock,
   Play,
-  Pause,
   ShoppingBag,
   BarChart3,
   ListChecks,
-  Tv,
-  Check,
-  Layers,
-  ChevronRight,
-  Maximize2,
-  Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { PublicCourse, PublicLibraryItem } from '@/lib/content'
-import { CourseIcon, PageIntro, SearchField, SiteShell } from '@/components/site'
+import { SearchField, SiteShell } from '@/components/site'
 import { DigitalPurchaseModal } from '@/components/digital-purchase-modal'
 import { DIGITAL_CATALOG } from '@/lib/digital-catalog'
 
@@ -52,19 +35,8 @@ export function CoursesCatalog({
   courses: PublicCourse[]
   categories: string[]
 }) {
-  const pathname = usePathname()
   const { language } = useLanguage()
   const isAm = language === 'am'
-  const isStudentPortal = Boolean(
-    pathname &&
-      (pathname.startsWith('/profile') ||
-        (pathname.startsWith('/student') && pathname !== '/student/login') ||
-        pathname.startsWith('/achievements') ||
-        pathname.startsWith('/certificates') ||
-        pathname.startsWith('/account') ||
-        pathname.startsWith('/learn') ||
-        pathname.startsWith('/cart'))
-  )
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All courses')
@@ -179,7 +151,7 @@ export function CoursesCatalog({
                   {/* Thumbnail */}
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                     <img
-                      src={course.image || '/images/helloschool.jpg'}
+                      src={course.image || '/images/helloschool.jpg?v=2'}
                       alt={course.title}
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
@@ -286,35 +258,27 @@ function ResourceModal({
     resource.format.toLowerCase().includes('video') ||
     (resource.pages && resource.pages.toLowerCase().includes('hour')) ||
     (resource.pages && resource.pages.toLowerCase().includes('lesson'))
-  const isAvailable = resource.status.toLowerCase() === 'available'
 
-  // Default sample lessons if not in catalogMeta
-  const lessons = catalogMeta?.lessons || [
-    {
-      id: 'l1',
-      title: isAm ? 'ክፍል 1፡ የላብራቶሪ መሣሪያዎች አጠቃቀምና ዝግጅት' : 'Lesson 1: Bench Safety, Meters & Optical Alignment',
-      duration: '14:35',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      summary: isAm ? 'የመልቲሜትር፣ የዲሲ ፓወር ሰፕላይ እና የስቴሪዮ ማይክሮስኮፕ ዝግጅት።' : 'Essential workstation setup, probe calibration, and ESD safety protocols.',
-    },
-    {
-      id: 'l2',
-      title: isAm ? 'ክፍል 2፡ የሰርኪዩት ንድፍና የመለኪያ መርሆዎች' : 'Lesson 2: Diode Mode Tracing & Power Rail Testing',
-      duration: '19:40',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-      summary: isAm ? 'በሰሌዳ ላይ የቮልቴጅ እና የሾርት ሰርኪውት ፍተሻ በዳዮድ ሞድ።' : 'Voltage drop readings, ground injections, and short-to-ground localization.',
-    },
-    {
-      id: 'l3',
-      title: isAm ? 'ክፍል 3፡ የላቁ የጥገና ቴክኒኮችና ማጠቃለያ' : 'Lesson 3: Component Replacement & Bench QA Checklist',
-      duration: '22:15',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-      summary: isAm ? 'የተጠገኑ መሳሪያዎችን የመጨረሻ ፍተሻ ማድረግና የጥራት ማረጋገጫ።' : 'Final functional verification, current draw profile analysis, and quality check.',
-    },
-  ]
+  let parsedLessons: any[] = []
+  if (resource.lessons) {
+    try {
+      parsedLessons = typeof resource.lessons === 'string' ? JSON.parse(resource.lessons) : resource.lessons
+    } catch {}
+  }
+  const lessons = Array.isArray(parsedLessons) && parsedLessons.length > 0
+    ? parsedLessons
+    : (catalogMeta?.lessons || (resource.fileUrl ? [
+        {
+          id: `${resource.id}-les-1`,
+          title: resource.title,
+          duration: resource.pages || 'Video Lesson',
+          videoUrl: resource.fileUrl,
+          summary: resource.description,
+        },
+      ] : []))
 
   const activeLesson = lessons[activeLessonIndex] || lessons[0]
-  const videoSrc = activeLesson?.videoUrl || resource.fileUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+  const videoSrc = activeLesson?.videoUrl || resource.fileUrl || ''
 
   return (
     <div
@@ -546,300 +510,59 @@ function ResourceModal({
 export function LibraryCatalog({
   resources,
   categories,
+  mode = 'all',
 }: {
   resources: PublicLibraryItem[]
   categories: string[]
+  mode?: 'all' | 'videos' | 'books'
 }) {
   const { language } = useLanguage()
   const isAm = language === 'am'
 
-  // Primary filters
-  const [formatFilter, setFormatFilter] = useState<'All' | 'Video' | 'Book'>('All')
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All resources')
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Available' | 'Free'>('All')
-
-  // Modals & player state
+  // Modals state
   const [selectedResource, setSelectedResource] = useState<PublicLibraryItem | null>(null)
   const [purchasingResource, setPurchasingResource] = useState<PublicLibraryItem | null>(null)
-  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false)
 
-  // Counts
-  const videoCount = useMemo(
-    () =>
-      resources.filter(
+  const items = useMemo(() => {
+    if (mode === 'videos') {
+      return resources.filter(
         (r) =>
           r.format.toLowerCase().includes('video') ||
-          (r.pages && r.pages.toLowerCase().includes('hour')) ||
-          (r.pages && r.pages.toLowerCase().includes('lesson'))
-      ).length,
-    [resources]
-  )
-
-  const bookCount = useMemo(
-    () =>
-      resources.filter(
+          (r.pages && (r.pages.toLowerCase().includes('hour') || r.pages.toLowerCase().includes('lesson')))
+      )
+    }
+    if (mode === 'books') {
+      return resources.filter(
         (r) =>
           !r.format.toLowerCase().includes('video') &&
           !(r.pages && r.pages.toLowerCase().includes('hour'))
-      ).length,
-    [resources]
-  )
+      )
+    }
+    return resources
+  }, [resources, mode])
 
-  const availableCount = useMemo(
-    () => resources.filter((r) => r.status.toLowerCase() === 'available').length,
-    [resources]
-  )
-
-  // Filtered items
-  const filtered = useMemo(() => {
-    return resources.filter((r) => {
-      const isVideo =
-        r.format.toLowerCase().includes('video') ||
-        (r.pages && r.pages.toLowerCase().includes('hour')) ||
-        (r.pages && r.pages.toLowerCase().includes('lesson'))
-
-      // Format filter
-      if (formatFilter === 'Video' && !isVideo) return false
-      if (formatFilter === 'Book' && isVideo) return false
-
-      // Category filter
-      if (category !== 'All resources' && r.category !== category) return false
-
-      // Status filter
-      if (statusFilter === 'Available' && r.status.toLowerCase() !== 'available') return false
-      if (statusFilter === 'Free' && (r.priceETB ?? 0) > 0) return false
-
-      // Search query
-      const searchTarget = `${r.title} ${r.description} ${r.category} ${r.format} ${r.instructor ?? ''}`.toLowerCase()
-      if (query && !searchTarget.includes(query.toLowerCase())) return false
-
-      return true
-    })
-  }, [resources, formatFilter, category, statusFilter, query])
+  const isBooksMode = mode === 'books'
 
   return (
     <SiteShell>
       <main className="container mx-auto max-w-7xl px-5 py-12 lg:px-8">
-        {/* ── HERO: WATCH COURSE PREVIEW (EXACT STYLE FROM SCREENSHOT 1) ── */}
-        <section className="mb-14 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-4 shadow-sm">
-            <Play className="size-3.5 fill-sky-600 dark:fill-sky-400" />
-            <span>{isAm ? 'ልዩ የኦንላይን ኮርስ ማሳያ' : 'Online Course Preview'}</span>
-          </span>
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
-            {isAm ? 'የኦንላይን ስልጠና ማሳያ ቪዲዮ ይመልከቱ' : 'Watch Online Course Preview'}
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm md:text-base text-muted-foreground">
-            {isAm
-              ? 'በተግባራዊ የቪዲዮ ትምህርቶቻችን እና የጥገና መመሪያዎቻችን ምን እንደሚማሩ የቀጥታ ማሳያ ይመልከቱ።'
-              : "Get a taste of what you'll learn in our comprehensive practical video lessons and technical manuals"}
-          </p>
-
-          {/* Video Player Card */}
-          <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl border border-border/80 bg-slate-950 shadow-2xl relative group text-left">
-            {/* Top Bar matching Screenshot 1 */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-slate-900/90 border-b border-white/10 text-white backdrop-blur-md">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold ring-2 ring-white/20">
-                  HT
-                </div>
-                <div>
-                  <p className="text-xs font-bold leading-tight">
-                    {isAm ? 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል' : 'Hello Technology Academy'}
-                  </p>
-                  <p className="text-[10px] text-slate-300">
-                    {isAm ? 'የተግባራዊ ወርክሾፕ ማሳያ' : 'Practical Workshop Preview'}
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/20 border border-red-500/30 px-3 py-1 text-[11px] font-bold text-red-400">
-                <span className="size-2 rounded-full bg-red-500 animate-pulse" />
-                HD 1080p
-              </span>
-            </div>
-
-            {/* Video Container / Thumbnail with Big YouTube-Style Play Button */}
-            <div className="relative aspect-video w-full overflow-hidden bg-black flex items-center justify-center">
-              {heroVideoPlaying ? (
-                <video
-                  src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-                  controls
-                  autoPlay
-                  className="size-full object-cover"
-                />
-              ) : (
-                <>
-                  <img
-                    src="/images/course-preview-hero.jpg"
-                    alt="Course Preview"
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-
-                  {/* Centered YouTube-style Red Play Button */}
-                  <button
-                    onClick={() => setHeroVideoPlaying(true)}
-                    className="absolute z-10 flex size-20 md:size-24 items-center justify-center rounded-2xl bg-red-600 text-white shadow-2xl transition-all duration-300 hover:scale-110 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/40"
-                    aria-label="Play course preview"
-                  >
-                    <Play className="size-10 fill-white ml-1" />
-                  </button>
-
-                  {/* Bottom Overlay info inside video frame */}
-                  <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 text-white pointer-events-none">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-lg bg-black/60 backdrop-blur-md px-2.5 py-1 font-semibold border border-white/10">
-                        ⏱ 14:35 Min
-                      </span>
-                      <span className="rounded-lg bg-black/60 backdrop-blur-md px-2.5 py-1 font-semibold border border-white/10">
-                        🔬 Stereo Microscope Board Tracing
-                      </span>
-                    </div>
-                    <span className="rounded-lg bg-blue-600/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-md">
-                      {isAm ? 'አሁኑኑ ይመልከቱ' : 'Click to Watch'}
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* ── PRIMARY FORMAT SWITCHER: BOTH VIDEO AND BOOK ── */}
-        <div className="mb-8 flex flex-col items-center justify-center gap-3">
-          <div className="inline-flex rounded-2xl border border-border/80 bg-muted/40 p-1.5 shadow-sm">
-            <button
-              onClick={() => setFormatFilter('All')}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 ${
-                formatFilter === 'All'
-                  ? 'bg-background text-foreground shadow-sm shadow-black/10 scale-[1.02]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Layers className="size-4" />
-              <span>{isAm ? 'ሁሉንም ኦንላይን ማቴሪያሎች' : 'All Online Materials'}</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                {resources.length}
-              </span>
-            </button>
-            <button
-              onClick={() => setFormatFilter('Video')}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 ${
-                formatFilter === 'Video'
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25 scale-[1.02]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Video className="size-4" />
-              <span>{isAm ? '📹 ኦንላይን ቪዲዮ ኮርሶች' : '📹 Online Video Courses'}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                  formatFilter === 'Video' ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {videoCount}
-              </span>
-            </button>
-            <button
-              onClick={() => setFormatFilter('Book')}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 ${
-                formatFilter === 'Book'
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25 scale-[1.02]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <BookOpen className="size-4" />
-              <span>{isAm ? '📚 መጻሕፍትና ማኑዋሎች' : '📚 Books & Manuals'}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                  formatFilter === 'Book' ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {bookCount}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* ── SEARCH & TOPIC FILTERS ── */}
-        <div className="mb-10 flex flex-col gap-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full sm:max-w-md">
-              <SearchField
-                value={query}
-                onChange={setQuery}
-                placeholder={
-                  formatFilter === 'Video'
-                    ? (isAm ? 'በቪዲዮ ርዕስ ወይም በመምህር ስም ይፈልጉ...' : 'Search video courses by topic or instructor...')
-                    : formatFilter === 'Book'
-                    ? (isAm ? 'በመጽሐፍ፣ በሰርኪዩት ንድፍ ወይም ማኑዋል ይፈልጉ...' : 'Search books, schematics, or manuals...')
-                    : (isAm ? 'በቪዲዮ፣ በመጽሐፍ ወይም በሰርኪዩት ንድፍ ይፈልጉ...' : 'Search by video, book, or schematic...')
-                }
-              />
-            </div>
-
-            {/* Status Segmented Buttons */}
-            <div className="flex items-center gap-1.5 rounded-2xl border bg-muted/30 p-1 text-xs">
-              {(['All', 'Available', 'Free'] as const).map((st) => {
-                const label =
-                  st === 'All'
-                    ? (isAm ? 'ሁሉም' : 'All')
-                    : st === 'Available'
-                    ? (isAm ? 'የሚገኙ' : 'Available')
-                    : (isAm ? 'ነፃ ብቻ' : 'Free Only')
-                return (
-                  <button
-                    key={st}
-                    onClick={() => setStatusFilter(st)}
-                    className={`rounded-xl px-3.5 py-1.5 font-semibold transition-all duration-200 ${
-                      statusFilter === st
-                        ? 'bg-background text-foreground shadow-sm shadow-black/5 scale-[1.02]'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Category Chips */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mr-1">
-              <Filter className="size-3" /> {isAm ? 'ርዕስ፡' : 'Topic:'}
+        {/* ── HEADER (Hidden on Books mode as requested) ── */}
+        {!isBooksMode && (
+          <section className="mb-12 text-center max-w-3xl mx-auto">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-3 shadow-xs">
+              <Video className="size-3.5 text-sky-600 dark:text-sky-400" />
+              <span>{isAm ? 'ኦንላይን ኮርሶች' : 'Online Courses'}</span>
             </span>
-            <button
-              onClick={() => setCategory('All resources')}
-              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                category === 'All resources'
-                  ? 'border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-500/25 scale-[1.02]'
-                  : 'bg-background text-muted-foreground hover:border-blue-500/40 hover:text-foreground'
-              }`}
-            >
-              {isAm ? 'ሁሉም ርዕሶች' : 'All topics'}
-            </button>
-            {categories.map((item) => (
-              <button
-                key={item}
-                onClick={() => setCategory(item)}
-                className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  category === item
-                    ? 'border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-500/25 scale-[1.02]'
-                    : 'bg-background text-muted-foreground hover:border-blue-500/40 hover:text-foreground'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+              {isAm ? 'የኦንላይን ቪዲዮ ስልጠናዎች' : 'Online Video Masterclasses'}
+            </h1>
+          </section>
+        )}
 
         {/* ── RESOURCE CARDS GRID ── */}
-        {filtered.length ? (
+        {items.length ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((resource) => {
+            {items.map((resource) => {
               const isVideo =
                 resource.format.toLowerCase().includes('video') ||
                 (resource.pages && resource.pages.toLowerCase().includes('hour')) ||
@@ -986,7 +709,9 @@ export function LibraryCatalog({
                           variant="outline"
                           className="w-full rounded-xl border-sky-500/40 text-sky-600 dark:text-sky-400 font-bold hover:bg-sky-500 hover:text-white transition-all duration-200"
                         >
-                          {isAm ? 'በኦንላይን ይመዝገቡ (Enroll Online)' : 'Enroll Online & Get Started'}
+                          {isBooksMode
+                            ? (isAm ? 'መጽሐፉን ይግዙና ያንብቡ' : 'Buy Book & Read Online')
+                            : (isAm ? 'በኦንላይን ይመዝገቡ (Enroll Online)' : 'Enroll Online & Get Started')}
                         </Button>
                       </Link>
                     </div>
@@ -997,28 +722,21 @@ export function LibraryCatalog({
           </div>
         ) : (
           <div className="rounded-3xl border border-dashed p-16 text-center">
-            <Search className="mx-auto size-10 text-muted-foreground" />
+            {isBooksMode ? (
+              <BookOpen className="mx-auto size-10 text-muted-foreground" />
+            ) : (
+              <Video className="mx-auto size-10 text-muted-foreground" />
+            )}
             <h2 className="mt-4 text-lg font-bold">
-              {isAm ? 'ምንም ማቴሪያል አልተገኘም' : 'No materials match your filters'}
+              {isBooksMode
+                ? (isAm ? 'ምንም መጽሐፍ አልተገኘም' : 'No books available yet')
+                : (isAm ? 'ምንም ኦንላይን ኮርስ አልተገኘም' : 'No online courses available yet')}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {isAm
-                ? 'የፍለጋ ቃልዎን ይቀይሩ ወይም ፊልተሩን ያጥፉ።'
-                : 'Try adjusting your search terms or switch between Video and Book tabs.'}
+              {isBooksMode
+                ? (isAm ? 'መጻሕፍት ሲታተሙ እዚህ ይታያሉ።' : 'Books will appear here once published by admin.')
+                : (isAm ? 'ኦንላይን ኮርሶች ሲታተሙ እዚህ ይታያሉ።' : 'Courses will appear here once published.')}
             </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setQuery('')
-                setCategory('All resources')
-                setStatusFilter('All')
-                setFormatFilter('All')
-              }}
-              className="mt-6 rounded-lg"
-            >
-              {isAm ? 'ሁሉንም ፊልተሮች አፅዳ' : 'Reset all filters'}
-            </Button>
           </div>
         )}
       </main>

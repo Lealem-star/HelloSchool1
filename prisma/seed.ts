@@ -15,18 +15,8 @@ async function main() {
 
   const seedData = JSON.parse(fs.readFileSync(seedFilePath, 'utf8'))
 
-  // 1. Categories
-  console.log('  → Syncing Categories')
-  if (Array.isArray(seedData.categories)) {
-    for (let i = 0; i < seedData.categories.length; i++) {
-      const name = seedData.categories[i]
-      await prisma.category.upsert({
-        where: { name },
-        update: { sortOrder: i },
-        create: { name, type: 'course', sortOrder: i },
-      })
-    }
-  }
+  // 1. Library Categories
+  console.log('  → Syncing Library Categories')
   if (Array.isArray(seedData.libraryCategories)) {
     for (let i = 0; i < seedData.libraryCategories.length; i++) {
       const name = seedData.libraryCategories[i]
@@ -38,77 +28,7 @@ async function main() {
     }
   }
 
-  // 2. Courses
-  console.log('  → Syncing Courses')
-  if (Array.isArray(seedData.courses)) {
-    for (let i = 0; i < seedData.courses.length; i++) {
-      const c = seedData.courses[i]
-      await prisma.course.upsert({
-        where: { slug: c.id },
-        update: {
-          title: c.title,
-          category: c.category,
-          level: c.level || 'Beginner to Advanced',
-          description: c.description,
-          icon: c.icon || 'CircuitBoard',
-          audience: c.audience || null,
-          prerequisites: c.prerequisites || null,
-          duration: c.duration || null,
-          price: c.price || null,
-          image: c.image || null,
-          skills: JSON.stringify(Array.isArray(c.skills) ? c.skills : []),
-          syllabus: JSON.stringify(Array.isArray(c.syllabus) ? c.syllabus : []),
-          sortOrder: i,
-          published: true,
-        },
-        create: {
-          slug: c.id,
-          title: c.title,
-          category: c.category,
-          level: c.level || 'Beginner to Advanced',
-          description: c.description,
-          icon: c.icon || 'CircuitBoard',
-          audience: c.audience || null,
-          prerequisites: c.prerequisites || null,
-          duration: c.duration || null,
-          price: c.price || null,
-          image: c.image || null,
-          skills: JSON.stringify(Array.isArray(c.skills) ? c.skills : []),
-          syllabus: JSON.stringify(Array.isArray(c.syllabus) ? c.syllabus : []),
-          sortOrder: i,
-          published: true,
-        },
-      })
-    }
-  }
-
-  // 3. Training Gallery
-  console.log('  → Syncing Training Gallery')
-  if (Array.isArray(seedData.trainingGallery)) {
-    for (let i = 0; i < seedData.trainingGallery.length; i++) {
-      const g = seedData.trainingGallery[i]
-      await prisma.trainingGallery.upsert({
-        where: { id: g.id },
-        update: {
-          title: g.title,
-          description: g.description,
-          image: g.image,
-          sortOrder: i,
-          published: true,
-        },
-        create: {
-          id: g.id,
-          title: g.title,
-          description: g.description,
-          image: g.image,
-          sortOrder: i,
-          published: true,
-        },
-      })
-    }
-  }
-
-  // 4. Library Resources
+  // 2. Library Resources
   console.log('  → Syncing Library Resources')
   if (Array.isArray(seedData.digitalLibraryResources)) {
     for (let i = 0; i < seedData.digitalLibraryResources.length; i++) {
@@ -146,7 +66,7 @@ async function main() {
     }
   }
 
-  // 5. Instructors
+  // 4. Instructors
   if (Array.isArray(seedData.instructors)) {
     console.log('  → Syncing Instructors')
     for (let i = 0; i < seedData.instructors.length; i++) {
@@ -184,98 +104,7 @@ async function main() {
     }
   }
 
-  // 6. Workshop Facilities
-  if (Array.isArray(seedData.workshopFacilities)) {
-    console.log('  → Syncing Workshop Facilities')
-    for (let i = 0; i < seedData.workshopFacilities.length; i++) {
-      const fac = seedData.workshopFacilities[i]
-      await prisma.workshopFacility.upsert({
-        where: { id: fac.id },
-        update: {
-          title: fac.title,
-          description: fac.description || null,
-          icon: fac.icon || 'Wrench',
-          image: fac.image || null,
-          sortOrder: typeof fac.sortOrder === 'number' ? fac.sortOrder : i,
-          published: true,
-        },
-        create: {
-          id: fac.id,
-          title: fac.title,
-          description: fac.description || null,
-          icon: fac.icon || 'Wrench',
-          image: fac.image || null,
-          sortOrder: typeof fac.sortOrder === 'number' ? fac.sortOrder : i,
-          published: true,
-        },
-      })
-    }
-  }
-
-  // 7. Student Projects
-  if (Array.isArray(seedData.studentProjects)) {
-    console.log('  → Syncing Student Projects')
-    for (let i = 0; i < seedData.studentProjects.length; i++) {
-      const proj = seedData.studentProjects[i]
-      await prisma.studentProject.upsert({
-        where: { id: proj.id },
-        update: {
-          title: proj.title,
-          category: proj.category || null,
-          device: proj.device || null,
-          fault: proj.fault || null,
-          diagnosticProcess: proj.diagnosticProcess || null,
-          solution: proj.solution || null,
-          outcome: proj.outcome || null,
-          technician: proj.technician || null,
-          badge: proj.badge || null,
-          image: proj.image || null,
-          sortOrder: typeof proj.sortOrder === 'number' ? proj.sortOrder : i,
-          published: true,
-        },
-        create: {
-          id: proj.id,
-          title: proj.title,
-          category: proj.category || null,
-          device: proj.device || null,
-          fault: proj.fault || null,
-          diagnosticProcess: proj.diagnosticProcess || null,
-          solution: proj.solution || null,
-          outcome: proj.outcome || null,
-          technician: proj.technician || null,
-          badge: proj.badge || null,
-          image: proj.image || null,
-          sortOrder: typeof proj.sortOrder === 'number' ? proj.sortOrder : i,
-          published: true,
-        },
-      })
-    }
-  }
-
-  // 8. Sample Inquiries
-  if (seedData.adminMockData?.inquiries) {
-    console.log('  → Syncing Inquiries')
-    for (const inq of seedData.adminMockData.inquiries) {
-      await prisma.inquiry.upsert({
-        where: { id: inq.id },
-        update: {},
-        create: {
-          id: inq.id,
-          studentName: inq.studentName,
-          email: inq.email,
-          phone: inq.phone,
-          course: inq.course,
-          preferredContact: inq.preferredContact,
-          experience: inq.experience,
-          status: inq.status,
-          consent: true,
-          createdAt: new Date(inq.submittedAt),
-        },
-      })
-    }
-  }
-
-  // 9. Default Admin User
+  // 5. Default Admin User
   console.log('  → Default Admin User')
   const hashedPassword = await bcrypt.hash('admin123', 10)
   await prisma.adminUser.upsert({

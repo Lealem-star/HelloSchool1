@@ -5,6 +5,7 @@ import OpenGraphImage, {
 } from './opengraph-image'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 export const size = ogSize
 export const contentType = ogContentType
 export const alt = ogAlt

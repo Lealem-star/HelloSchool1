@@ -15,5 +15,5 @@ export default async function LibraryPage() {
     getPublishedLibrary(),
     getCategoryNames('library'),
   ])
-  return <LibraryCatalog resources={resources} categories={categories} />
+  return <LibraryCatalog resources={resources} categories={categories} mode="videos" />
 }

@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
   Building2,
   ArrowRight,
   CheckCircle2,
-  ShieldCheck,
   X,
   Loader2,
   Send,
@@ -93,141 +93,89 @@ export function CompanyTrainingCTA() {
 
   return (
     <>
-      {/* ── MINIMIZED INSTITUTIONAL & ENTERPRISE TRAINING SECTION ── */}
+      {/* ── UNIFIED MASTER CTA: INDIVIDUAL & INSTITUTIONAL WORKFORCE ── */}
       <section className="px-5 py-20 lg:px-8">
-        <div className="container relative mx-auto max-w-7xl">
-          {/* Centered Section Header on Transparent Page Background */}
-          <div className="mx-auto max-w-3xl mb-12 text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-primary shadow-xs mb-4">
-              <Building2 className="size-3.5" />
-              <span>
-                {isAm
-                  ? 'የተቋማትና የድርጅቶች የቴክኒክ ሰራተኞች'
-                  : 'Institutional & Enterprise Technical Workforce'}
-              </span>
-            </span>
+        <div className="container relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-blue-400/30 bg-gradient-to-br from-[#0c2f86] via-[#1048ca] to-[#155DFC] px-8 py-12 text-white shadow-2xl md:px-14 md:py-16">
+          {/* Subtle ambient lighting */}
+          <div className="absolute -right-20 -top-20 size-72 rounded-full bg-white/15 blur-3xl pointer-events-none" />
+          <div className="absolute -left-20 -bottom-20 size-72 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
 
-            <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-tight">
-              {isAm
-                ? 'ለተቋማት ሰራተኞች የተዘጋጀ ብጁ የተግባር ስልጠና'
-                : 'Customized Technical Training for Institutional Employees'}
-            </h2>
-
-            <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground font-normal max-w-2xl mx-auto">
-              {isAm
-                ? 'ተቋምዎ ልዩ ማሽነሪዎችን ይጠቀማል? በሆስፒታሎች፣ በፋብሪካዎች፣ በዩኒቨርሲቲዎች፣ በቴሌኮም እና በባንኮች ውስጥ ለሚሰሩ ቴክኒሻኖች በእርስዎ መሳሪያዎች ዙሪያ የተዘጋጀ ብጁ ስልጠና በቦታው ወይም በላባችን እንሰጣለን።'
-                : 'Empower your technical workforce with tailor-made repair training built directly around your organization’s machinery, biomedical units, and IT hardware — delivered on-site or in our Bahir Dar labs.'}
-            </p>
-          </div>
-
-          {/* Blue Action Card */}
-          <div className="overflow-hidden rounded-3xl border border-blue-400/30 bg-[#0d2a75] bg-gradient-to-br from-[#0c2f86] via-[#1048ca] to-[#155DFC] p-8 text-white shadow-2xl sm:p-12 lg:p-14 relative">
-            {/* Subtle background glow */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_25%,rgba(255,255,255,0.18),transparent_40%),radial-gradient(circle_at_15%_75%,rgba(56,189,248,0.22),transparent_45%)] pointer-events-none" />
-            <div className="tech-dot-bg absolute inset-0 opacity-15 pointer-events-none" />
-
-            <div className="relative grid items-center gap-10 lg:grid-cols-12">
-              {/* Left Column: Short & Precise Action Call */}
-              <div className="lg:col-span-7">
-                <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  {isAm ? 'የተቋምዎን የጥገና አቅም ያሳድጉ' : 'Upgrade Your Technical Infrastructure Readiness'}
-                </h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-blue-100 font-normal">
+          <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+            {/* Left Content */}
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-sky-200 backdrop-blur-md mb-3">
+                <Building2 className="size-3.5" />
+                <span>
                   {isAm
-                    ? 'በተቋምዎ ቅጥር ግቢ ወይም በባህር ዳር ማሰልጠኛ ላቦራቶሪያችን ለቴክኒክ ሰራተኞችዎ የተመቻቸ የፈረቃ ወይም የተጠናከረ ስልጠና እንሰጣለን።'
-                    : 'Flexible on-site workshops at your facility or intensive cohort bootcamps at our Bahir Dar practical engineering labs.'}
-                </p>
+                    ? 'የግልና የተቋማት የቴክኒክ ስልጠና'
+                    : 'Institutional & Workforce Training'}
+                </span>
+              </span>
 
-                {/* Sector Tags Strip */}
-                <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-white/95">
-                  <span className="rounded-lg bg-white/15 px-3 py-1.5 backdrop-blur-sm border border-white/20">
-                    🏥 {isAm ? 'ሆስፒታሎችና ባዮሜዲካል' : 'Hospitals & Healthcare'}
-                  </span>
-                  <span className="rounded-lg bg-white/15 px-3 py-1.5 backdrop-blur-sm border border-white/20">
-                    🏭 {isAm ? 'ፋብሪካዎችና PLCs' : 'Industries & PLCs'}
-                  </span>
-                  <span className="rounded-lg bg-white/15 px-3 py-1.5 backdrop-blur-sm border border-white/20">
-                    📡 {isAm ? 'ቴሌኮም፣ ሰርቨርና አይቲ' : 'Telecom & Enterprise IT'}
-                  </span>
-                  <span className="rounded-lg bg-white/15 px-3 py-1.5 backdrop-blur-sm border border-white/20">
-                    🎓 {isAm ? 'ዩኒቨርሲቲዎችና ላብራቶሪዎች' : 'Universities & Labs'}
-                  </span>
-                </div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-tight">
+                {isAm
+                  ? 'ተግባራዊ የቴክኒክ ክህሎት ለመገንባት ዝግጁ ነዎት?'
+                  : 'Ready to Build Practical Technical & Repair Skills?'}
+              </h2>
 
-              {/* Direct Action to Call & Request Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <a href={`tel:${schoolConfig.phone.replace(/\s+/g, '')}`}>
-                  <Button
-                    size="lg"
-                    className="rounded-xl bg-white px-6 font-bold text-[#155DFC] hover:bg-blue-50 shadow-xl hover:scale-[1.02] transition-all"
-                  >
-                    <PhoneCall className="size-4 mr-2 text-[#155DFC]" />
-                    {isAm
-                      ? `ወደ ተቋማት ዴስክ ይደውሉ፡ ${schoolConfig.phone}`
-                      : `Call Institutional Desk: ${schoolConfig.phone}`}
-                  </Button>
-                </a>
+              <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-blue-100 max-w-xl">
+                {isAm
+                  ? 'ለግል ሰልጣኞች በገበያው ተፈላጊ የሆኑ የጥገና ስልጠናዎች፤ እንዲሁም ለሆስፒታሎች፣ ፋብሪካዎችና ተቋማት የተዘጋጀ ብጁ የስራ ኃይል ማብቂያ።'
+                  : 'High-impact technical repair training for individuals, plus customized on-site or in-lab workforce development for enterprises and institutions.'}
+              </p>
 
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => setModalOpen(true)}
-                  className="rounded-xl border-white/50 bg-white/10 text-white hover:border-white hover:bg-white/20 transition-all font-semibold"
-                >
-                  <Building2 className="size-4 mr-2" />
-                  {isAm ? 'የተቋም ስልጠና ይጠይቁ' : 'Request Institutional Training'}
-                  <ArrowRight className="size-4 ml-1.5" />
-                </Button>
-
+              {/* Quick direct contact pills */}
+              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-blue-100 font-medium">
                 <a
-                  href={`https://wa.me/${schoolConfig.whatsappPhone}?text=${encodeURIComponent(
-                    isAm
-                      ? 'ሰላም! ለተቋማችን ሰራተኞች የተዘጋጀ ብጁ የቴክኒክ ስልጠና መረጃ ማግኘት እንፈልጋለን።'
-                      : 'Hello! Our institution would like to inquire about customized technical training programs for our engineering staff.'
-                  )}`}
+                  href={`tel:${schoolConfig.phone.replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/25 px-3 py-1.5 border border-white/20 hover:bg-black/40 transition"
+                >
+                  <PhoneCall className="size-3.5 text-sky-300" />
+                  <span>{schoolConfig.phone}</span>
+                </a>
+                <a
+                  href={`https://wa.me/${schoolConfig.whatsappPhone}`}
                   target="_blank"
                   rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/25 px-3 py-1.5 border border-white/20 hover:bg-black/40 transition"
                 >
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="rounded-xl border-emerald-400/40 bg-emerald-500/20 text-white hover:bg-emerald-500/30 transition-all font-semibold"
-                  >
-                    <MessageCircle className="size-4 mr-1.5 text-emerald-300" />
-                    WhatsApp
-                  </Button>
+                  <MessageCircle className="size-3.5 text-emerald-300" />
+                  <span>WhatsApp</span>
                 </a>
+                <span className="hidden sm:inline-block text-blue-200/60">•</span>
+                <span className="text-sky-200">
+                  {isAm ? 'ባሕር ዳር፣ ሲግናል ሞል 4ኛ ፎቅ' : 'Signal Mall 4th Fl, Bahir Dar'}
+                </span>
               </div>
             </div>
 
-            {/* Right Column: Image Trigger Card */}
-            <div className="lg:col-span-5">
-              <div className="relative group overflow-hidden rounded-3xl border border-white/30 bg-white/10 shadow-2xl backdrop-blur-md">
-                <img
-                  src="/images/company-training-hero.jpg"
-                  alt={
-                    isAm
-                      ? 'የተቋማትና የድርጅቶች የተግባር ስልጠና'
-                      : 'Customized Company & Institutional Training'
-                  }
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white">
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#155DFC]/90 px-3.5 py-1.5 font-bold backdrop-blur-md shadow-md text-white border border-white/20">
-                    <ShieldCheck className="size-3.5 text-emerald-300" />
-                    {isAm ? 'በቦታው ወይም በላባችን' : 'On-Site or In-Lab'}
-                  </span>
-                  <span className="rounded-lg bg-black/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md border border-white/15">
-                    {isAm ? 'ብጁ የስልጠና ፕሮግራም' : 'Custom Cohorts'}
-                  </span>
-                </div>
-              </div>
+            {/* Right Action Buttons */}
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3.5 w-full lg:w-auto shrink-0">
+              {/* Primary: Register Online (Individuals) */}
+              <Link href="/register">
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto rounded-xl bg-white px-7 py-6 font-bold text-[#0c2f86] hover:bg-blue-50 shadow-xl hover:scale-[1.02] transition-all text-base"
+                >
+                  {isAm ? 'አሁኑኑ ይመዝገቡ' : 'Register for Training'}
+                  <ArrowRight className="size-4 ml-2" />
+                </Button>
+              </Link>
+
+              {/* Secondary: Request Institutional Training Modal */}
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => setModalOpen(true)}
+                className="w-full sm:w-auto rounded-xl border-white/60 bg-white/10 px-6 py-6 text-white hover:border-white hover:bg-white/20 transition-all font-semibold text-base"
+              >
+                <Building2 className="size-4 mr-2" />
+                {isAm ? 'የተቋም ስልጠና ይጠይቁ' : 'Institutional Training'}
+              </Button>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
       {/* ── MODAL: COMPANY INQUIRY (DEDICATED, NOT MERGED WITH NORMAL CONTACT US) ── */}
       {modalOpen && (

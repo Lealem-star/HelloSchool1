@@ -3,9 +3,6 @@ import Link from 'next/link'
 import {
   ShieldCheck,
   Lock,
-  Eye,
-  FileText,
-  UserCheck,
   Server,
   HelpCircle,
   Phone,
@@ -18,9 +15,9 @@ import { SiteShell } from '@/components/site'
 import { schoolConfig } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy & Student Data Protection | Hello Technology Training Center',
+  title: 'Privacy Policy & Student Data Protection | Hello Technology Training',
   description:
-    'Learn how Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል) protects student personal information, portal credentials, and registration records.',
+    'Learn how Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) protects student personal information, portal credentials, and registration records.',
 }
 
 export default function PrivacyPolicyPage() {
@@ -173,7 +170,7 @@ export default function PrivacyPolicyPage() {
               ኩኪዎችና የዳታ ማከማቻ (Cookies & Storage Policy)
             </h2>
             <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
-              Hello Technology Training Center believes in clean, non-intrusive web technology. <strong>We do not use invasive third-party tracking cookies or sell your browsing activity.</strong>
+              Hello Technology Training believes in clean, non-intrusive web technology. <strong>We do not use invasive third-party tracking cookies or sell your browsing activity.</strong>
             </p>
             <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm mt-2">
               Our site uses only <strong>Essential Functional Storage</strong>:

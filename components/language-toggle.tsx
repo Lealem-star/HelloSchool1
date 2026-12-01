@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
-import { useLanguage, type Language } from './language-provider'
+import { useLanguage } from './language-provider'
 
 interface LanguageToggleProps {
   className?: string

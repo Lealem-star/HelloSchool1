@@ -4,9 +4,9 @@ import { AboutPageClient } from '@/components/about-page-client'
 export const revalidate = 60
 
 export const metadata = {
-  title: 'About Hello Technology Training Center | ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል',
+  title: 'About Hello Technology Training | ሄሎ ቴክኖሎጂ ማሰልጠኛ',
   description:
-    'Learn about ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center), Ethiopia’s accredited practical technical training academy.',
+    'Learn about ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training), Ethiopia’s accredited practical technical training academy.',
 }
 
 export default async function AboutPage() {

@@ -4,9 +4,9 @@
 
 
 export const schoolConfig = {
-  name: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል',
-  englishName: 'Hello Technology Training Center',
-  brandSubtitle: 'Hello Technology Training Center',
+  name: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ',
+  englishName: 'Hello Technology Training',
+  brandSubtitle: 'Hello Technology Training',
   tagline: 'Build Practical Skills. Repair with Confidence.',
   phone: '09 47 74 70 70',
   alternatePhone: '09 82 48 43 28',
@@ -26,7 +26,7 @@ export const schoolConfig = {
     'Industrial Electrical Machines & Drives Servicing Level',
   ],
   description:
-    'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center) — Leading accredited technical trade and vocational training institute in Bahir Dar providing hands-on workshops in electronics, computing, electrical installations, digital media, coding, and industrial equipment maintenance.',
+    'ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training) — Leading accredited technical trade and vocational training institute in Bahir Dar providing hands-on workshops in electronics, computing, electrical installations, digital media, coding, and industrial equipment maintenance.',
   mission: 'To equip Ethiopian youth and professionals with accredited, job-ready technical trade skills, practical diagnostic problem-solving abilities, and hands-on lab excellence.',
   vision: 'To be the most trusted center for accredited technical vocational education and hardware trade competence in East Africa.',
   brandColor: '#155DFC',
@@ -38,46 +38,6 @@ export const schoolConfig = {
     themeName: 'Blue & White',
   },
 }
-
-export const trainingHighlights = [
-  {
-    title: 'የግል የተሟላ የላብራቶሪ ወንበር (Dedicated 1:1 Workstation)',
-    description:
-      'Zero station sharing. Every student is assigned their own dedicated workbench equipped with SMD hot-air rework, digital multimeter, stereo microscope, and live motherboards.',
-    icon: 'Wrench',
-  },
-  {
-    title: 'የኮምፖነንት ደረጃ እና ማይክሮ-ሶልደሪንግ (Micro-Soldering & Schematics)',
-    description:
-      'Master multi-layer PCB schematics, boardview signal tracing, short-circuit injection, IC chip reballing, and jumper wire micro-routing beyond basic part swaps.',
-    icon: 'Cpu',
-  },
-  {
-    title: 'መንግስታዊ እውቅና እና የCOC ብቃት (Accredited TVET & COC Exam)',
-    description:
-      'Fully accredited across all educational levels with intensive practical mock drills tailored to national Basic Electronics & Industrial Electrical COC exams.',
-    icon: 'ShieldCheck',
-  },
-  {
-    title: 'በእውነተኛ እቃዎች ላይ የሚደረግ ልምምድ (Real Consumer & Industrial Gear)',
-    description:
-      'Troubleshoot actual non-working smartphones, laptops, refrigeration cooling units, and industrial motor control panels from week one.',
-    icon: 'Laptop',
-  },
-  {
-    title: 'የዕድሜ ልክ ዲጂታል ላይብረሪ (Lifetime Schematics & Digital Studio)',
-    description:
-      '24/7 access to our digital learning studio featuring 4K video lessons, high-resolution motherboard schematics, boardview software, and repair manuals.',
-    icon: 'BookOpen',
-  },
-  {
-    title: 'የጥገና ሱቅ መክፈቻና የስራ ፈጠራ (Shop Launch & Sourcing Mentorship)',
-    description:
-      'Direct guidance on wholesale spare parts supply channels in Addis Ababa & Bahir Dar, choosing shop tooling, customer pricing, and launching a profitable repair business.',
-    icon: 'Briefcase',
-  },
-]
-
 
 export const faqs = [
   {

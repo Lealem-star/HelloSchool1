@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { SiteShell } from '@/components/site'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/components/language-provider'
@@ -17,44 +18,55 @@ import {
   EyeOff,
   CheckCircle2,
   ChevronDown,
-  Upload,
-  AlertCircle,
   BookOpen,
   GraduationCap,
   ArrowRight,
   Play,
-  Clock,
   Sparkles,
   Receipt,
   Calendar,
-  CreditCard,
   ExternalLink,
+  Award,
+  Lock,
+  Loader2,
 } from 'lucide-react'
-import { DIGITAL_CATALOG } from '@/lib/digital-catalog'
+import { StudentCertificate, type CertificateData } from '@/components/student-certificate'
 
 export type TabType = 'dashboard' | 'account' | 'purchase' | 'security'
 
 interface ProfileDashboardClientProps {
   initialTab?: TabType
+  initialPaymentStatus?: string
+  initialEnrolledId?: string
+  initialTxRef?: string
 }
 
-export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDashboardClientProps) {
+export function ProfileDashboardClient({
+  initialTab = 'dashboard',
+  initialPaymentStatus,
+  initialEnrolledId,
+  initialTxRef,
+}: ProfileDashboardClientProps) {
+  const router = useRouter()
   const { language } = useLanguage()
   const isAm = language === 'am'
 
   const [activeTab, setActiveTab] = useState<TabType>(initialTab)
+  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(initialPaymentStatus === 'success')
+  const [enrolledRef] = useState<string | null>(initialTxRef || null)
   const [student, setStudent] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [purchases, setPurchases] = useState<any[]>([])
   const [registrations, setRegistrations] = useState<any[]>([])
-  const [courses, setCourses] = useState<any[]>([])
   const [libraryResources, setLibraryResources] = useState<any[]>([])
   const [showBrowseMore, setShowBrowseMore] = useState(false)
   const [browseFilter, setBrowseFilter] = useState<'all' | 'video' | 'manual'>('all')
   const [enrollingId, setEnrollingId] = useState<string | null>(null)
+  const [selectedCert, setSelectedCert] = useState<CertificateData | null>(null)
+  const [isCertModalOpen, setIsCertModalOpen] = useState(false)
   const browseCatalogRef = useRef<HTMLDivElement>(null)
 
-  // Account Form State (Screenshots 1 & 2)
+  // Account Form State
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -62,7 +74,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
   const [calendarType, setCalendarType] = useState<'EC' | 'GC'>('EC')
   const [gender, setGender] = useState('')
   const [country, setCountry] = useState('Ethiopia')
-  const [city, setCity] = useState('Bahir Dar')
+  const [city, setCity] = useState('')
   const [address, setAddress] = useState('')
   const [preferredLanguage, setPreferredLanguage] = useState('Amharic')
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
@@ -70,7 +82,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Security Expandable Cards State (Screenshots 4 & 5)
+  // Security Expandable Cards State
   const [expandedCard, setExpandedCard] = useState<'password' | 'phone' | 'email' | null>(null)
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -79,12 +91,13 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
   const [currentPhone, setCurrentPhone] = useState('')
   const [newPhone, setNewPhone] = useState('')
 
-  const [currentEmail, setCurrentEmail] = useState('')
   const [newEmail, setNewEmail] = useState('')
   const [securitySuccessMsg, setSecuritySuccessMsg] = useState<string | null>(null)
 
   // Fetch student info
   useEffect(() => {
+    let isMounted = true
+
     try {
       const cachedAvatar = localStorage.getItem('hellotvet_student_avatar')
       if (cachedAvatar) setAvatarPreview(cachedAvatar)
@@ -92,36 +105,39 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
       if (cachedName) setFullName(cachedName)
     } catch {}
 
-    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
-      .then((res) => res.json())
+    fetch('/api/student/me')
+      .then((res) => {
+        if (!res.ok) throw new Error('Not authenticated')
+        return res.json()
+      })
       .then((data) => {
-        if (!data.student) {
+        if (!isMounted) return
+        if (data.student) {
+          setStudent(data.student)
+          if (data.student.fullName) setFullName(data.student.fullName)
+          if (data.student.personalEmail || data.student.institutionalEmail) {
+            const studentEmail = data.student.personalEmail || data.student.institutionalEmail
+            setEmail(studentEmail)
+          }
+          if (data.student.phone) {
+            const rawPhone = data.student.phone
+            setPhone(rawPhone)
+            setCurrentPhone(rawPhone)
+            setOldPassword(rawPhone.replace(/[^0-9]/g, ''))
+          }
+          if (data.student.city) setCity(data.student.city)
+          if (data.student.avatarUrl) {
+            setAvatarPreview(data.student.avatarUrl)
+            try {
+              localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
+            } catch {}
+          }
+        } else {
+          // If not logged in, redirect to student login
           if (typeof window !== 'undefined') {
-            const currentPath = window.location.pathname + window.location.search
-            window.location.replace(`/student/login?redirect=${encodeURIComponent(currentPath || '/student/dashboard')}`)
+            router.replace('/student/login?redirect=' + encodeURIComponent(window.location.pathname))
           }
           return
-        }
-
-        setStudent(data.student)
-        if (data.student.fullName) setFullName(data.student.fullName)
-        if (data.student.personalEmail || data.student.institutionalEmail) {
-          const resolvedEmail = data.student.personalEmail || data.student.institutionalEmail
-          setEmail(resolvedEmail)
-          setCurrentEmail(resolvedEmail)
-        }
-        if (data.student.phone) {
-          const rawPhone = data.student.phone
-          const validPhone = rawPhone.includes('@') ? '' : rawPhone
-          setPhone(validPhone)
-          setCurrentPhone(validPhone)
-        }
-        if (data.student.city) setCity(data.student.city)
-        if (data.student.avatarUrl) {
-          setAvatarPreview(data.student.avatarUrl)
-          try {
-            localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
-          } catch {}
         }
 
         // Combine server digital purchases with any locally saved purchases
@@ -145,16 +161,25 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
 
         setPurchases(combinedPurchases)
         if (Array.isArray(data.registrations)) setRegistrations(data.registrations)
-        if (Array.isArray(data.courses)) setCourses(data.courses)
-        if (Array.isArray(data.libraryResources) && data.libraryResources.length > 0) {
+        if (Array.isArray(data.libraryResources)) {
           setLibraryResources(data.libraryResources)
         } else {
-          setLibraryResources(Object.values(DIGITAL_CATALOG))
+          setLibraryResources([])
         }
       })
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+      .catch(() => {
+        if (isMounted && typeof window !== 'undefined') {
+          router.replace('/student/login?redirect=' + encodeURIComponent(window.location.pathname))
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [router])
 
   const handleEnrollFree = async (resource: any) => {
     try {
@@ -190,6 +215,9 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
           filtered.unshift(newPurchase)
           localStorage.setItem('hellotvet_student_purchases', JSON.stringify(filtered))
         } catch {}
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('notifications-updated'))
+        }
       }
     } catch (e) {
       console.error('Free enrollment failed:', e)
@@ -199,7 +227,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
   }
 
   const filteredBrowseResources = React.useMemo(() => {
-    let list = libraryResources.length > 0 ? libraryResources : Object.values(DIGITAL_CATALOG)
+    let list = libraryResources
     if (browseFilter === 'video') {
       list = list.filter((r) => (r.format || '').toLowerCase().includes('video'))
     } else if (browseFilter === 'manual') {
@@ -288,7 +316,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
       if (cleanPhone.includes('@')) {
         if (!cleanEmail) cleanEmail = cleanPhone
         cleanPhone = ''
-        setPhone('')
+        setPhone(cleanPhone)
       }
 
       if (fullName) {
@@ -348,7 +376,6 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ personalEmail: newEmail }),
           })
-          setCurrentEmail(newEmail)
           setEmail(newEmail)
         }
       }
@@ -361,6 +388,23 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
     )
     setTimeout(() => setSecuritySuccessMsg(null), 4000)
     setExpandedCard(null)
+  }
+
+  if (loading) {
+    return (
+      <SiteShell>
+        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+          <Loader2 className="size-8 animate-spin text-sky-500" />
+          <p className="text-xs font-semibold text-muted-foreground">
+            {isAm ? 'የተማሪ ፖርታል በመጫን ላይ...' : 'Loading student portal...'}
+          </p>
+        </div>
+      </SiteShell>
+    )
+  }
+
+  if (!student) {
+    return null
   }
 
   return (
@@ -419,9 +463,37 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
 
           {/* ΓöÇΓöÇ Right Content Area ΓöÇΓöÇ */}
           <div className="flex-1 w-full">
-            {/* ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-                TAB 1: DASHBOARD
-                ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */}
+            {/* ── PAYMENT SUCCESS CONGRATULATION BANNER ── */}
+            {paymentSuccess && (
+              <div className="mb-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 shadow-sm text-emerald-950 dark:text-emerald-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-3 duration-300">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="size-11 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="size-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-base text-emerald-800 dark:text-emerald-200">
+                      {isAm ? '🎉 ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!' : '🎉 Payment Successful & Course Unlocked!'}
+                    </h3>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
+                      {isAm
+                        ? 'ስልጠናዎ ወዲያውኑ ገቢር ሆኗል። ከታች ካሉት ስልጠናዎች ውስጥ ማየት መጀመር ይችላሉ።'
+                        : 'Your course enrollment has been officially activated with full 24/7 lifetime access.'}
+                      {enrolledRef && <span className="font-mono text-[11px] block mt-1 opacity-80">Reference: {enrolledRef}</span>}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setPaymentSuccess(false)}
+                  className="shrink-0 border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs rounded-xl"
+                >
+                  {isAm ? 'አረጋግጥ (Dismiss)' : 'Dismiss'}
+                </Button>
+              </div>
+            )}
+
+            {/* TAB 1: DASHBOARD */}
             {activeTab === 'dashboard' && (
               purchases.length === 0 && registrations.length === 0 ? (
                 <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-card p-10 md:p-16 min-h-[460px] flex flex-col items-center justify-center text-center shadow-2xs animate-fade-in">
@@ -649,17 +721,58 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                             </div>
                           </div>
 
-                          <div className="pt-2 border-t border-border/50 flex items-center justify-between gap-3">
-                            <span className="text-xs text-muted-foreground">
-                              {isAm ? 'ግስጋሴ፦ ' : 'Progress: '}<strong className="text-foreground">{item.progress || 0}%</strong>
-                            </span>
-                            <Link
-                              href={`/library/${item.resourceId || item.id}`}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-xs transition"
-                            >
-                              <span>{isAm ? 'ወደ ትምህርት ሂድ' : 'Start Learning'}</span>
-                              <ArrowRight className="size-3.5" />
-                            </Link>
+                          <div className="pt-3 border-t border-border/50 flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground">
+                                {isAm ? 'ግስጋሴ፦ ' : 'Progress: '}<strong className="text-foreground">{item.progress || 0}%</strong>
+                              </span>
+                              {item.resourceType !== 'manual' && (item.progress || 0) < 100 && (
+                                <span className="inline-flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                                  <Lock className="size-3" /> {isAm ? 'ሰርተፊኬቱ ተቆልፏል' : 'Cert locked'}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              {item.resourceType !== 'manual' && (item.progress || 0) >= 100 && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedCert({
+                                      certificateNumber: `CERT-26-${item.id ? item.id.replace(/[^0-9]/g, '').slice(-5) : '8921'}`,
+                                      studentName: student?.fullName || fullName,
+                                      studentId: student?.studentId || 'STU-26-8921',
+                                      courseTitle: item.title,
+                                      courseLevel: 'Professional Masterclass - TVET Level IV',
+                                      issueDate: item.updatedAt || item.createdAt,
+                                      grade: 'Excellence (100% Mastery)',
+                                    })
+                                    setIsCertModalOpen(true)
+                                  }}
+                                  className="h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs gap-1 shadow-xs"
+                                >
+                                  <Award className="size-3.5" />
+                                  <span>{isAm ? 'ሰርተፊኬት አውርድ' : 'Certificate'}</span>
+                                </Button>
+                              )}
+
+                              <Link
+                                href={`/library/${item.resourceId || item.id}`}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-xs transition"
+                              >
+                                {item.resourceType === 'manual' ? (
+                                  <>
+                                    <BookOpen className="size-3.5" />
+                                    <span>{isAm ? 'መጽሐፉን አንብብ' : 'Read Manual'}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play className="size-3.5 fill-current" />
+                                    <span>{isAm ? 'ትምህርቱን ቀጥል' : 'Continue Course'}</span>
+                                  </>
+                                )}
+                              </Link>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -956,7 +1069,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                           type="text"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+251934551781"
+                          placeholder="+251 9..."
                           className="w-full h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-background px-3.5 text-sm text-foreground outline-none focus:border-sky-500 transition"
                         />
                       </div>
@@ -1395,7 +1508,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                           type="text"
                           value={oldPassword}
                           onChange={(e) => setOldPassword(e.target.value)}
-                          placeholder="Enter current password"
+                          placeholder="Old password"
                           className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-700 bg-sky-50/40 dark:bg-sky-950/20 px-3 text-xs text-foreground outline-none focus:border-sky-500 transition"
                         />
                       </div>
@@ -1471,7 +1584,7 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
                           type="text"
                           value={newPhone}
                           onChange={(e) => setNewPhone(e.target.value)}
-                          placeholder="Enter current password"
+                          placeholder="09..."
                           className="w-full h-10 rounded-md border border-slate-200 dark:border-slate-700 bg-sky-50/40 dark:bg-sky-950/20 px-3 text-xs text-foreground outline-none focus:border-sky-500 transition"
                         />
                       </div>
@@ -1532,6 +1645,15 @@ export function ProfileDashboardClient({ initialTab = 'dashboard' }: ProfileDash
           </div>
         </div>
       </main>
+
+      {/* Official Certificate Modal */}
+      {selectedCert && (
+        <StudentCertificate
+          isOpen={isCertModalOpen}
+          onClose={() => setIsCertModalOpen(false)}
+          data={selectedCert}
+        />
+      )}
     </SiteShell>
   )
 }

@@ -302,8 +302,8 @@ export function ContactPageClient({ courseTitles }: ContactPageClientProps) {
               </h2>
               <p className="mt-3 text-sm text-muted-foreground">
                 {isAm
-                  ? 'የሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል ፕሮግራሞችን ለመቀላቀል ማወቅ የሚገቡዎት ነገሮች።'
-                  : 'Everything you need to know about joining Hello Technology Training Center programs.'}
+                  ? 'የሄሎ ቴክኖሎጂ ማሰልጠኛ ፕሮግራሞችን ለመቀላቀል ማወቅ የሚገቡዎት ነገሮች።'
+                  : 'Everything you need to know about joining Hello Technology Training programs.'}
               </p>
             </div>
 

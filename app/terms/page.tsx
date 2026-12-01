@@ -6,10 +6,8 @@ import {
   GraduationCap,
   Wrench,
   Clock,
-  CheckCircle,
   AlertTriangle,
   ArrowLeft,
-  Building,
   Phone,
   Mail,
   MapPin,
@@ -18,9 +16,9 @@ import { SiteShell } from '@/components/site'
 import { schoolConfig } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Terms of Training & Service | Hello Technology Training Center',
+  title: 'Terms of Training & Service | Hello Technology Training',
   description:
-    'Official academic terms, workshop safety regulations, attendance requirements, and certification rules for Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል).',
+    'Official academic terms, workshop safety regulations, attendance requirements, and certification rules for Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ).',
 }
 
 export default function TermsOfServicePage() {
@@ -128,7 +126,7 @@ export default function TermsOfServicePage() {
                 <AlertTriangle className="size-4" /> አስፈላጊ ማሳሰቢያ፡ 80% የመገኘት ግዴታ
               </p>
               <p className="text-muted-foreground mt-1">
-                Because Hello Technology Training Center courses are 90%+ practical, consistent lab practice is mandatory. Trainees with unexcused attendance below 80% will not be eligible to sit for the final practical examination or receive the accredited certificate.
+                Because Hello Technology Training courses are 90%+ practical, consistent lab practice is mandatory. Trainees with unexcused attendance below 80% will not be eligible to sit for the final practical examination or receive the accredited certificate.
               </p>
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
@@ -146,7 +144,7 @@ export default function TermsOfServicePage() {
               የላቦራቶሪና የመሳሪያዎች ደህንነት (Workshop & Lab Safety Rules)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm mb-3">
-              Hello Technology Training Center provides professional industry-grade testing tools, hot air soldering stations, microscopes, multimeters, and DC power supplies. Trainees must:
+              Hello Technology Training provides professional industry-grade testing tools, hot air soldering stations, microscopes, multimeters, and DC power supplies. Trainees must:
             </p>
             <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
               <li>Never operate high-temperature soldering equipment without prior instructor safety briefing.</li>
@@ -165,7 +163,7 @@ export default function TermsOfServicePage() {
               የምስክር ወረቀት አሰጣጥ (Assessment & Certification Criteria)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm mb-3">
-              To be awarded the official accredited Hello Technology Training Center completion certificate:
+              To be awarded the official accredited Hello Technology Training completion certificate:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3.5 rounded-xl border bg-muted/20">
@@ -192,7 +190,7 @@ export default function TermsOfServicePage() {
               የተማሪዎች ስነ-ምግባር (Student Code of Conduct)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-              Hello Technology Training Center promotes a culture of mutual respect, teamwork, and professional ethics. Harassment, disruption of classes, academic dishonesty, or discrimination of any kind is strictly prohibited and grounds for immediate dismissal without refund.
+              Hello Technology Training promotes a culture of mutual respect, teamwork, and professional ethics. Harassment, disruption of classes, academic dishonesty, or discrimination of any kind is strictly prohibited and grounds for immediate dismissal without refund.
             </p>
           </section>
 

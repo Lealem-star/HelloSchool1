@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 
-// Prisma client singleton for Hello Technology Training Center
+// Prisma client singleton for Hello Technology Training
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
 
 function createPrismaClient(): PrismaClient {

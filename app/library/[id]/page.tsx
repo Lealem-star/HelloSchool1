@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getPublishedLibrary, getPublishedLibraryItem } from '@/lib/content'
+import { getPublishedLibraryItem } from '@/lib/content'
 import { LibraryDetailClient } from '@/components/library-detail-client'
 
 export const revalidate = 60

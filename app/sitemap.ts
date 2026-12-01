@@ -1,21 +1,12 @@
 import type { MetadataRoute } from 'next'
-import prisma from '@/lib/prisma'
+import { getPublishedCourses } from '@/lib/content'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://helloschool.edu.et'
 
 export const revalidate = 3600 // Revalidate sitemap every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Fetch all published courses dynamically
-  let courses: Array<{ slug: string; updatedAt: Date }> = []
-  try {
-    courses = await prisma.course.findMany({
-      where: { published: true },
-      select: { slug: true, updatedAt: true },
-    })
-  } catch (err) {
-    console.error('Failed to load courses for sitemap:', err)
-  }
+  const courses = await getPublishedCourses()
 
   // Core public static routes
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -75,10 +66,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  // Dynamic course routes
+  // Static course routes
   const courseRoutes: MetadataRoute.Sitemap = courses.map((course) => ({
     url: `${SITE_URL}/courses/${course.slug}`,
-    lastModified: course.updatedAt || new Date(),
+    lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: 0.85,
   }))

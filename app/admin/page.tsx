@@ -1,17 +1,12 @@
 'use client'
 
 import { useEffect, useState, useMemo, useRef } from 'react'
-import Link from 'next/link'
 import {
-  ArrowLeft,
   ShieldCheck,
   LogOut,
-  RefreshCw,
   Trash2,
-  Search,
   Loader2,
   Plus,
-  Pencil,
   X,
   BookOpen,
   Folder,
@@ -22,70 +17,33 @@ import {
   Check,
   KeyRound,
   Camera,
-  Lock,
   Sparkles,
   Shield,
   AlertCircle,
-  Download,
-  FileSpreadsheet,
   Eye,
-  Phone,
-  Mail,
   GraduationCap,
-  Archive,
-  CheckSquare,
-  Square,
-  CheckCheck,
-  Send,
-  Calendar,
-  Layers,
   ChevronUp,
   ChevronDown,
-  Beaker,
-  Wrench,
-  Cpu,
-  Share2,
   Upload,
-  FileText,
-  Building2,
   Video,
   Play,
   DollarSign,
-  Star,
   LayoutDashboard,
   HelpCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/dialog-modal'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { CourseSeoPreviewModal } from '@/components/seo-preview-modal'
 import {
   InstructorsView,
   InstructorModal,
-  FacilitiesView,
-  FacilityModal,
-  ProjectsView,
-  ProjectModal,
   AdminInstructor,
-  AdminFacility,
-  AdminStudentProject,
 } from '@/components/admin-extra-views'
-import {
-  RegistrationsView,
-  AdminRegistration,
-  RegistrationOverview,
-} from '@/components/admin-registration-view'
-import {
-  CompanyInquiriesView,
-  TrustedPartnersView,
-  AdminCompanyInquiry,
-  CompanyOverview,
-  AdminTrustedPartner,
-} from '@/components/admin-company-views'
 import { AdminLibraryView } from '@/components/admin-library-view'
 import {
   AdminInquiriesNotification,
   AdminInquiryReaderModal,
+  AdminCompanyInquiry,
   UnifiedInquiry,
 } from '@/components/admin-inquiries-notification'
 import { AdminDashboardView } from '@/components/admin-dashboard-view'
@@ -93,14 +51,6 @@ import { AdminDashboardView } from '@/components/admin-dashboard-view'
 /* ──────────────────────────────────────────────────────────────
    Shared types
    ────────────────────────────────────────────────────────────── */
-type SyllabusModule = {
-  title: string
-  duration?: string
-  description?: string
-  lessons: string[]
-  labMilestone?: string
-}
-
 type Inquiry = {
   id: string
   studentName: string
@@ -113,24 +63,6 @@ type Inquiry = {
   status: string
   createdAt: string
   updatedAt?: string
-}
-type Course = {
-  id: string
-  slug: string
-  title: string
-  category: string
-  level: string | null
-  description: string | null
-  icon: string | null
-  audience: string | null
-  prerequisites: string | null
-  duration: string | null
-  price: string | null
-  image: string | null
-  skills: string[]
-  syllabus?: SyllabusModule[]
-  published: boolean
-  sortOrder: number
 }
 type LibraryItem = {
   id: string
@@ -165,16 +97,7 @@ type User = {
   avatarUrl?: string | null
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  New: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',
-  Contacted: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-  Enrolled: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
-  Converted: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
-  Archived: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
-}
-
 const LIBRARY_STATUS = ['Coming Soon', 'Available', 'Draft']
-const INQUIRY_STATUS = ['New', 'Contacted', 'Enrolled', 'Archived']
 
 /* ──────────────────────────────────────────────────────────────
    Modal component (shared)
@@ -251,13 +174,8 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('')
   const [tab, setTab] = useState<
     | 'dashboard'
-    | 'registrations'
-    | 'trusted-partners'
-    | 'courses'
     | 'library'
     | 'instructors'
-    | 'facilities'
-    | 'projects'
     | 'profile'
   >('dashboard')
   const [loading, setLoading] = useState(false)
@@ -275,63 +193,14 @@ export default function AdminPage() {
 
   // Company Inquiries state
   const [companyInquiries, setCompanyInquiries] = useState<AdminCompanyInquiry[]>([])
-  const [companyOverview, setCompanyOverview] = useState<CompanyOverview>({
-    total: 0,
-    new: 0,
-    contacted: 0,
-    proposalSent: 0,
-    inDiscussion: 0,
-    converted: 0,
-    archived: 0,
-  })
-  const [companyStatusFilter, setCompanyStatusFilter] = useState('All')
-
-  // Trusted Partners state
-  const [trustedPartners, setTrustedPartners] = useState<AdminTrustedPartner[]>([])
-
-  // Registrations state
-  const [registrations, setRegistrations] = useState<AdminRegistration[]>([])
-  const [regOverview, setRegOverview] = useState<RegistrationOverview>({
-    total: 0,
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-    enrolled: 0,
-  })
-  const [regStatusFilter, setRegStatusFilter] = useState('All')
 
   // Instructors state
   const [instructors, setInstructors] = useState<AdminInstructor[]>([])
   const [instructorOpen, setInstructorOpen] = useState(false)
   const [editingInstructor, setEditingInstructor] = useState<AdminInstructor | null>(null)
 
-  // Facilities state
-  const [facilities, setFacilities] = useState<AdminFacility[]>([])
-  const [facilityOpen, setFacilityOpen] = useState(false)
-  const [editingFacility, setEditingFacility] = useState<AdminFacility | null>(null)
-
-  // Projects state
-  const [projects, setProjects] = useState<AdminStudentProject[]>([])
-  const [projectOpen, setProjectOpen] = useState(false)
-  const [editingProject, setEditingProject] = useState<AdminStudentProject | null>(null)
-
   // Inquiries state
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
-  const [overview, setOverview] = useState({
-    total: 0,
-    new: 0,
-    contacted: 0,
-    enrolled: 0,
-    converted: 0,
-    archived: 0,
-  })
-  const [statusFilter, setStatusFilter] = useState('All')
-
-  // Courses state
-  const [courses, setCourses] = useState<Course[]>([])
-  const [courseOpen, setCourseOpen] = useState(false)
-  const [editingCourse, setEditingCourse] = useState<Course | null>(null)
-  const [seoPreviewCourse, setSeoPreviewCourse] = useState<Course | null>(null)
 
   // Library state
   const [library, setLibrary] = useState<LibraryItem[]>([])
@@ -365,77 +234,21 @@ export default function AdminPage() {
   /* ─── Load data on tab change ─── */
   useEffect(() => {
     if (!user) return
-    loadRegistrations()
     loadInquiries()
     loadCompanyInquiries()
-    loadTrustedPartners()
-    if (tab === 'registrations') loadRegistrations()
-    if (tab === 'trusted-partners') loadTrustedPartners()
-    if (tab === 'courses') loadCourses()
     if (tab === 'library') loadLibrary()
     if (tab === 'instructors') loadInstructors()
-    if (tab === 'facilities') loadFacilities()
-    if (tab === 'projects') loadProjects()
-  }, [user, tab, statusFilter, regStatusFilter, companyStatusFilter])
+  }, [user, tab])
 
   /* ─── Loaders ─── */
-  async function loadRegistrations() {
-    setLoading(true)
-    try {
-      const url =
-        regStatusFilter !== 'All'
-          ? `/api/admin/registrations?status=${regStatusFilter}`
-          : `/api/admin/registrations`
-      const res = await fetch(url)
-      const d = await res.json()
-      if (res.ok) {
-        setRegistrations(d.items || [])
-        setRegOverview(
-          d.overview || {
-            total: 0,
-            pending: 0,
-            approved: 0,
-            rejected: 0,
-            enrolled: 0,
-          }
-        )
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
   async function loadInquiries() {
     setLoading(true)
     try {
-      const url =
-        statusFilter !== 'All'
-          ? `/api/admin/inquiries?status=${statusFilter}`
-          : `/api/admin/inquiries`
-      const res = await fetch(url)
+      const res = await fetch('/api/admin/inquiries')
       const d = await res.json()
       if (res.ok) {
         setInquiries(d.items || [])
-        setOverview(
-          d.overview || {
-            total: 0,
-            new: 0,
-            contacted: 0,
-            enrolled: 0,
-            converted: 0,
-            archived: 0,
-          }
-        )
       }
-    } finally {
-      setLoading(false)
-    }
-  }
-  async function loadCourses() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/courses')
-      const d = await res.json()
-      if (res.ok) setCourses(d.items || [])
     } finally {
       setLoading(false)
     }
@@ -456,26 +269,6 @@ export default function AdminPage() {
       const res = await fetch('/api/admin/instructors')
       const d = await res.json()
       if (res.ok) setInstructors(d.items || [])
-    } finally {
-      setLoading(false)
-    }
-  }
-  async function loadFacilities() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/facilities')
-      const d = await res.json()
-      if (res.ok) setFacilities(d.items || [])
-    } finally {
-      setLoading(false)
-    }
-  }
-  async function loadProjects() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/projects')
-      const d = await res.json()
-      if (res.ok) setProjects(d.items || [])
     } finally {
       setLoading(false)
     }
@@ -508,143 +301,6 @@ export default function AdminPage() {
       setEmail('')
       setPassword('')
     })
-  }
-
-  /* ─── Registration operations ─── */
-  async function updateRegistrationStatus(id: string, status: string) {
-    setSavingId(id)
-    try {
-      const res = await fetch('/api/admin/registrations', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
-      })
-      if (!res.ok) {
-        const d = await res.json()
-        throw new Error(d.error || 'Status update failed')
-      }
-      setRegistrations((p) => p.map((r) => (r.id === id ? { ...r, status } : r)))
-      loadRegistrations()
-    } catch (e: any) {
-      await alert({
-        title: 'Status Update Failed',
-        message: e.message || 'Failed to update registration status',
-        variant: 'danger',
-      })
-    } finally {
-      setSavingId(null)
-    }
-  }
-
-  async function bulkUpdateRegistrationStatus(ids: string[], status: string) {
-    if (ids.length === 0) return
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/registrations', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids, status }),
-      })
-      if (!res.ok) {
-        const d = await res.json()
-        throw new Error(d.error || 'Bulk update failed')
-      }
-      setRegistrations((p) =>
-        p.map((r) => (ids.includes(r.id) ? { ...r, status } : r))
-      )
-      loadRegistrations()
-    } catch (e: any) {
-      await alert({
-        title: 'Bulk Update Failed',
-        message: e.message || 'Failed to update registrations',
-        variant: 'danger',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function deleteRegistration(id: string) {
-    const ok = await confirm({
-      title: 'Delete Registration',
-      message: 'Are you sure you want to permanently delete this registration record?',
-      confirmText: 'Delete',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setSavingId(id)
-    try {
-      const res = await fetch(`/api/admin/registrations?id=${id}`, { method: 'DELETE' })
-      if (!res.ok) {
-        const d = await res.json()
-        throw new Error(d.error || 'Delete failed')
-      }
-      setRegistrations((p) => p.filter((r) => r.id !== id))
-      loadRegistrations()
-    } catch (e: any) {
-      await alert({
-        title: 'Delete Failed',
-        message: e.message || 'Failed to delete registration',
-        variant: 'danger',
-      })
-    } finally {
-      setSavingId(null)
-    }
-  }
-
-  async function bulkDeleteRegistrations(ids: string[]) {
-    if (ids.length === 0) return
-    const ok = await confirm({
-      title: 'Bulk Delete Registrations',
-      message: `Are you sure you want to permanently delete ${ids.length} selected registration(s)?`,
-      confirmText: 'Delete All',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setLoading(true)
-    try {
-      const res = await fetch(`/api/admin/registrations?ids=${ids.join(',')}`, {
-        method: 'DELETE',
-      })
-      if (!res.ok) {
-        const d = await res.json()
-        throw new Error(d.error || 'Bulk delete failed')
-      }
-      setRegistrations((p) => p.filter((r) => !ids.includes(r.id)))
-      loadRegistrations()
-    } catch (e: any) {
-      await alert({
-        title: 'Bulk Delete Failed',
-        message: e.message || 'Failed to delete registrations',
-        variant: 'danger',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function saveRegistrationNotes(id: string, adminNotes: string) {
-    setSavingId(id)
-    try {
-      const res = await fetch('/api/admin/registrations', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, adminNotes }),
-      })
-      if (!res.ok) {
-        const d = await res.json()
-        throw new Error(d.error || 'Failed to save staff notes')
-      }
-      setRegistrations((p) => p.map((r) => (r.id === id ? { ...r, adminNotes } : r)))
-    } catch (e: any) {
-      await alert({
-        title: 'Error Saving Notes',
-        message: e.message || 'Failed to save staff notes',
-        variant: 'danger',
-      })
-    } finally {
-      setSavingId(null)
-    }
   }
 
   /* ─── Inquiry operations ─── */
@@ -720,104 +376,6 @@ export default function AdminPage() {
     }
   }
 
-  async function bulkDeleteInquiries(ids: string[]) {
-    if (ids.length === 0) return
-    const ok = await confirm({
-      title: 'Bulk Delete Inquiries',
-      message: `Are you sure you want to delete ${ids.length} inquiries?`,
-      confirmText: 'Delete All',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setLoading(true)
-    try {
-      const res = await fetch(`/api/admin/inquiries?ids=${ids.join(',')}`, {
-        method: 'DELETE',
-      })
-      if (!res.ok) throw new Error('Bulk delete failed')
-      setInquiries((p) => p.filter((i) => !ids.includes(i.id)))
-      loadInquiries()
-    } catch (e: any) {
-      await alert({
-        title: 'Bulk Delete Failed',
-        message: e.message || 'Failed to delete inquiries',
-        variant: 'danger',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  /* ─── Course operations ─── */
-  function openNewCourse() {
-    setEditingCourse({
-      id: '',
-      slug: '',
-      title: '',
-      category: 'General',
-      level: null,
-      description: null,
-      icon: null,
-      audience: null,
-      prerequisites: null,
-      duration: null,
-      price: null,
-      image: null,
-      skills: [],
-      published: true,
-      sortOrder: courses.length,
-    })
-    setCourseOpen(true)
-  }
-  function openEditCourse(c: Course) {
-    setEditingCourse({ ...c, skills: [...c.skills] })
-    setCourseOpen(true)
-  }
-  async function saveCourse(formData: Course) {
-    setSavingId('course')
-    try {
-      const isNew = !editingCourse?.id
-      const body = isNew
-        ? { ...formData }
-        : { ...formData, id: editingCourse!.id }
-      const res = await fetch('/api/admin/courses', {
-        method: isNew ? 'POST' : 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      if (!res.ok) {
-        const d = await res.json()
-        await alert({
-          title: 'Save Failed',
-          message: d.error || 'Failed to save course',
-          variant: 'danger',
-        })
-        return
-      }
-      setCourseOpen(false)
-      setEditingCourse(null)
-      loadCourses()
-    } finally {
-      setSavingId(null)
-    }
-  }
-  async function deleteCourse(id: string) {
-    const ok = await confirm({
-      title: 'Delete Course',
-      message: 'Are you sure you want to delete this course?',
-      confirmText: 'Delete',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setSavingId(id)
-    try {
-      await fetch(`/api/admin/courses?id=${id}`, { method: 'DELETE' })
-      loadCourses()
-    } finally {
-      setSavingId(null)
-    }
-  }
-
   /* ─── Library operations ─── */
   function openNewLibrary() {
     setEditingLibrary({
@@ -832,7 +390,7 @@ export default function AdminPage() {
       price: '850 ETB',
       priceETB: 850,
       pages: '6:00 Hours · 18 Lessons',
-      fileUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      fileUrl: '',
       thumbnailUrl: '/images/course-preview-hero.jpg',
       instructor: 'Hello Technology Academy',
       instructorRole: 'Lead Hardware Diagnostic Instructor',
@@ -954,89 +512,14 @@ export default function AdminPage() {
     }
   }
 
-  async function saveFacility(data: Partial<AdminFacility>) {
-    const isEdit = Boolean(data.id)
-    const method = isEdit ? 'PUT' : 'POST'
-    const res = await fetch('/api/admin/facilities', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    const d = await res.json()
-    if (!res.ok) throw new Error(d.error || 'Failed to save facility')
-    loadFacilities()
-  }
-  async function deleteFacility(id: string) {
-    const ok = await confirm({
-      title: 'Delete Workshop Facility',
-      message: 'Are you sure you want to delete this facility?',
-      confirmText: 'Delete',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setSavingId(id)
-    try {
-      const res = await fetch(`/api/admin/facilities?id=${id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error('Delete failed')
-      loadFacilities()
-    } finally {
-      setSavingId(null)
-    }
-  }
-
-  async function saveProject(data: Partial<AdminStudentProject>) {
-    const isEdit = Boolean(data.id)
-    const method = isEdit ? 'PUT' : 'POST'
-    const res = await fetch('/api/admin/projects', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    const d = await res.json()
-    if (!res.ok) throw new Error(d.error || 'Failed to save project')
-    loadProjects()
-  }
-  async function deleteProject(id: string) {
-    const ok = await confirm({
-      title: 'Delete Student Project',
-      message: 'Are you sure you want to delete this student project?',
-      confirmText: 'Delete',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setSavingId(id)
-    try {
-      const res = await fetch(`/api/admin/projects?id=${id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error('Delete failed')
-      loadProjects()
-    } finally {
-      setSavingId(null)
-    }
-  }
-
   /* ─── Company Inquiries operations ─── */
   async function loadCompanyInquiries() {
     setLoading(true)
     try {
-      const url =
-        companyStatusFilter !== 'All'
-          ? `/api/admin/company-inquiries?status=${encodeURIComponent(companyStatusFilter)}`
-          : `/api/admin/company-inquiries`
-      const res = await fetch(url)
+      const res = await fetch('/api/admin/company-inquiries')
       const d = await res.json()
       if (res.ok) {
         setCompanyInquiries(d.items || [])
-        setCompanyOverview(
-          d.overview || {
-            total: 0,
-            new: 0,
-            contacted: 0,
-            proposalSent: 0,
-            inDiscussion: 0,
-            converted: 0,
-            archived: 0,
-          }
-        )
       }
     } finally {
       setLoading(false)
@@ -1176,64 +659,6 @@ export default function AdminPage() {
     }
   }
 
-  /* ─── Trusted Partners operations ─── */
-  async function loadTrustedPartners() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/admin/partners')
-      const d = await res.json()
-      if (res.ok) {
-        setTrustedPartners(Array.isArray(d) ? d : [])
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function savePartner(data: Partial<AdminTrustedPartner>) {
-    const isEdit = Boolean(data.id)
-    const method = isEdit ? 'PUT' : 'POST'
-    const res = await fetch('/api/admin/partners', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    const d = await res.json()
-    if (!res.ok) throw new Error(d.error || 'Failed to save partner')
-    loadTrustedPartners()
-  }
-
-  async function deletePartner(id: string) {
-    const ok = await confirm({
-      title: 'Delete Trusted Partner',
-      message: 'Are you sure you want to delete this partner?',
-      confirmText: 'Delete',
-      variant: 'danger',
-    })
-    if (!ok) return
-    setSavingId(id)
-    try {
-      const res = await fetch(`/api/admin/partners?id=${id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error('Delete failed')
-      loadTrustedPartners()
-    } finally {
-      setSavingId(null)
-    }
-  }
-
-  /* ─── Shared refresh per tab ─── */
-  function refreshCurrent() {
-    loadInquiries()
-    loadCompanyInquiries()
-    if (tab === 'registrations') loadRegistrations()
-    if (tab === 'trusted-partners') loadTrustedPartners()
-    if (tab === 'courses') loadCourses()
-    if (tab === 'library') loadLibrary()
-    if (tab === 'instructors') loadInstructors()
-    if (tab === 'facilities') loadFacilities()
-    if (tab === 'projects') loadProjects()
-  }
-
   /* ──────────────────────────────────────────────────────────
      LOGIN SCREEN
      ────────────────────────────────────────────────────────── */
@@ -1246,9 +671,9 @@ export default function AdminPage() {
         {/* Logo */}
         <div className="mb-8 flex flex-col items-center gap-3">
           <img
-            src="/images/helloschool.jpg"
-            alt="Hello Technology Training Center"
-            className="h-16 w-auto rounded-2xl object-contain bg-white p-1.5 shadow-xl"
+            src="/images/helloschool.jpg?v=2"
+            alt="Hello Technology Training"
+            className="size-16 rounded-full object-cover shadow-xl"
           />
           <p className="text-xs font-bold uppercase tracking-widest text-blue-100">Hello Technology · Admin Portal</p>
         </div>
@@ -1309,13 +734,8 @@ export default function AdminPage() {
      ────────────────────────────────────────────────────────── */
   type AdminTabId =
     | 'dashboard'
-    | 'registrations'
-    | 'trusted-partners'
-    | 'courses'
     | 'library'
     | 'instructors'
-    | 'facilities'
-    | 'projects'
     | 'profile'
 
   interface AdminNavItem {
@@ -1355,26 +775,15 @@ export default function AdminPage() {
       title: 'Content Management',
       icon: BookOpen,
       items: [
-        { id: 'courses', label: 'Courses (What You Can Learn)', shortLabel: 'Courses', icon: BookOpen, count: courses.length, badge: null },
         { id: 'library', label: 'Online Courses & Resources', shortLabel: 'Online Courses', icon: Folder, count: library.length, badge: null },
       ],
     },
     {
       id: 'campus',
-      title: 'Campus & Academics',
+      title: 'Faculty & Mentors',
       icon: GraduationCap,
       items: [
         { id: 'instructors', label: 'Instructors', shortLabel: 'Instructors', icon: GraduationCap, count: instructors.length, badge: null },
-        { id: 'facilities', label: 'Workshop Facilities', shortLabel: 'Facilities', icon: Wrench, count: facilities.length, badge: null },
-        { id: 'projects', label: 'Student Projects', shortLabel: 'Projects', icon: Cpu, count: projects.length, badge: null },
-      ],
-    },
-    {
-      id: 'corporate',
-      title: 'Corporate & Partners',
-      icon: Building2,
-      items: [
-        { id: 'trusted-partners', label: 'Trusted Partners', shortLabel: 'Partners', icon: ShieldCheck, count: trustedPartners.length, badge: null },
       ],
     },
   ]
@@ -1413,9 +822,9 @@ export default function AdminPage() {
         {/* Logo area */}
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-blue-900/40 px-5">
           <img
-            src="/images/helloschool.jpg"
+            src="/images/helloschool.jpg?v=2"
             alt="Hello Technology"
-            className="h-10 w-auto rounded-lg object-contain bg-white/95 p-0.5"
+            className="size-10 rounded-full object-cover"
           />
           <div className="flex flex-col leading-none">
             <span className="text-sm font-bold text-white">Hello Technology</span>
@@ -1689,65 +1098,6 @@ export default function AdminPage() {
 
 
 
-          {/* ─── TAB: TRUSTED PARTNERS ─── */}
-          {tab === 'trusted-partners' && (
-            <TrustedPartnersView
-              partners={trustedPartners}
-              loading={loading}
-              search={search}
-              setSearch={setSearch}
-              savingId={savingId}
-              savePartner={savePartner}
-              deletePartner={deletePartner}
-            />
-          )}
-
-          {/* ─── TAB: COURSES ─── */}
-          {tab === 'courses' && (
-            <ListView<Course>
-              title="Courses"
-              subtitle="Manage course catalog details, prices, and skills"
-              loading={loading}
-              search={search}
-              setSearch={setSearch}
-              items={courses}
-              searchableFields={['title', 'category', 'slug', 'description']}
-              onAdd={openNewCourse}
-              onEdit={openEditCourse}
-              onDelete={deleteCourse}
-              onPreview={(c) => setSeoPreviewCourse(c)}
-              savingId={savingId}
-              columns={[
-                { key: 'title', label: 'Title', className: 'font-semibold' },
-                { key: 'category', label: 'Category' },
-                { key: 'level', label: 'Level' },
-                { key: 'duration', label: 'Duration' },
-                { key: 'price', label: 'Price' },
-                {
-                  key: 'published',
-                  label: 'Status',
-                  render: (v) => (
-                    <span
-                      className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${
-                        v
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-slate-100 text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      {v ? 'Published' : 'Draft'}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'sortOrder',
-                  label: 'Order',
-                  className: 'text-center text-muted-foreground',
-                },
-              ]}
-              addLabel="Add course"
-            />
-          )}
-
           {/* ─── TAB: LIBRARY ─── */}
           {tab === 'library' && (
             <AdminLibraryView
@@ -1780,46 +1130,6 @@ export default function AdminPage() {
             />
           )}
 
-          {/* ─── TAB: FACILITIES ─── */}
-          {tab === 'facilities' && (
-            <FacilitiesView
-              items={facilities}
-              loading={loading}
-              search={search}
-              setSearch={setSearch}
-              onAdd={() => {
-                setEditingFacility(null)
-                setFacilityOpen(true)
-              }}
-              onEdit={(fac) => {
-                setEditingFacility(fac)
-                setFacilityOpen(true)
-              }}
-              onDelete={deleteFacility}
-              savingId={savingId}
-            />
-          )}
-
-          {/* ─── TAB: PROJECTS ─── */}
-          {tab === 'projects' && (
-            <ProjectsView
-              items={projects}
-              loading={loading}
-              search={search}
-              setSearch={setSearch}
-              onAdd={() => {
-                setEditingProject(null)
-                setProjectOpen(true)
-              }}
-              onEdit={(proj) => {
-                setEditingProject(proj)
-                setProjectOpen(true)
-              }}
-              onDelete={deleteProject}
-              savingId={savingId}
-            />
-          )}
-
           {/* ─── TAB: PROFILE ─── */}
           {tab === 'profile' && (
             <ProfileView user={user} onUserUpdate={(updated) => setUser(updated)} />
@@ -1828,19 +1138,6 @@ export default function AdminPage() {
       </div>
 
       {/* ─── Modals ─── */}
-      {editingCourse && (
-        <CourseEditor
-          open={courseOpen}
-          onClose={() => {
-            setCourseOpen(false)
-            setEditingCourse(null)
-          }}
-          initial={editingCourse}
-          onSave={saveCourse}
-          saving={savingId === 'course'}
-          existingSlugs={courses.map((c) => c.slug)}
-        />
-      )}
       {editingLibrary && (
         <LibraryEditor
           open={libraryOpen}
@@ -1853,13 +1150,6 @@ export default function AdminPage() {
           saving={savingId === 'library'}
         />
       )}
-      {seoPreviewCourse && (
-        <CourseSeoPreviewModal
-          open={!!seoPreviewCourse}
-          onClose={() => setSeoPreviewCourse(null)}
-          course={seoPreviewCourse}
-        />
-      )}
       {instructorOpen && (
         <InstructorModal
           open={instructorOpen}
@@ -1869,28 +1159,6 @@ export default function AdminPage() {
           }}
           instructor={editingInstructor}
           onSave={saveInstructor}
-        />
-      )}
-      {facilityOpen && (
-        <FacilityModal
-          open={facilityOpen}
-          onClose={() => {
-            setFacilityOpen(false)
-            setEditingFacility(null)
-          }}
-          facility={editingFacility}
-          onSave={saveFacility}
-        />
-      )}
-      {projectOpen && (
-        <ProjectModal
-          open={projectOpen}
-          onClose={() => {
-            setProjectOpen(false)
-            setEditingProject(null)
-          }}
-          project={editingProject}
-          onSave={saveProject}
         />
       )}
       {/* ── Unified Inquiry Reader Modal ── */}
@@ -2497,1778 +1765,9 @@ function ProfileView({
 
 
 /* ──────────────────────────────────────────────────────────────
-   Inquiries table view & Workflow
-   ────────────────────────────────────────────────────────────── */
-
-function cleanPhoneForChat(phone: string): string {
-  let cleaned = phone.replace(/[^\d+]/g, '')
-  if (cleaned.startsWith('09') || cleaned.startsWith('07')) {
-    cleaned = '251' + cleaned.slice(1)
-  }
-  return cleaned.replace(/^\+/, '')
-}
-
-function exportInquiriesToCsv(items: Inquiry[], filename: string) {
-  const headers = [
-    'ID',
-    'Student Name',
-    'Phone',
-    'Email',
-    'Course',
-    'Preferred Contact',
-    'Experience Level',
-    'Message',
-    'Status',
-    'Submitted Date',
-  ]
-  const rows = items.map((i) => [
-    i.id,
-    i.studentName,
-    i.phone,
-    i.email || '',
-    i.course || '',
-    i.preferredContact || '',
-    i.experience || '',
-    (i.message || '').replace(/\r?\n/g, ' '),
-    i.status === 'Converted' ? 'Enrolled' : i.status,
-    new Date(i.createdAt).toLocaleString(),
-  ])
-  const escapeCell = (val: string) => {
-    const s = String(val ?? '')
-    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-      return `"${s.replace(/"/g, '""')}"`
-    }
-    return `"${s}"`
-  }
-  const csvContent =
-    '\uFEFF' +
-    [headers, ...rows]
-      .map((r) => r.map(escapeCell).join(','))
-      .join('\r\n')
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.setAttribute('href', url)
-  link.setAttribute('download', filename)
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
-}
-
-function InquiryDetailModal({
-  inquiry,
-  open,
-  onClose,
-  onUpdateStatus,
-  onDelete,
-  saving,
-}: {
-  inquiry: Inquiry | null
-  open: boolean
-  onClose: () => void
-  onUpdateStatus: (id: string, status: string) => void
-  onDelete: (id: string) => void
-  saving: boolean
-}) {
-  const { confirm } = useConfirm()
-  if (!open || !inquiry) return null
-
-  const cleanPhone = cleanPhoneForChat(inquiry.phone)
-  const isEnrolled = inquiry.status === 'Enrolled' || inquiry.status === 'Converted'
-
-  return (
-    <Modal open={open} onClose={onClose} title="Student Inquiry Details" width="max-w-2xl">
-      <div className="space-y-6">
-        {/* Header summary banner */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 border dark:bg-slate-900/60 dark:border-slate-800">
-          <div>
-            <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-              {inquiry.studentName}
-            </h4>
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-              <Calendar className="size-3.5" />
-              Submitted {new Date(inquiry.createdAt).toLocaleString()}
-            </p>
-          </div>
-          <span
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-              STATUS_COLORS[inquiry.status] || 'border-slate-200 bg-slate-100'
-            }`}
-          >
-            {isEnrolled ? 'Enrolled' : inquiry.status}
-          </span>
-        </div>
-
-        {/* Course & Student Information */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border p-3.5 bg-background">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Selected Course
-            </p>
-            <p className="mt-1 font-semibold text-slate-800 dark:text-slate-100">
-              {inquiry.course || 'General Technical Training'}
-            </p>
-          </div>
-
-          <div className="rounded-xl border p-3.5 bg-background">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Technical Background
-            </p>
-            <p className="mt-1 font-semibold text-slate-800 dark:text-slate-100">
-              {inquiry.experience || 'Not specified'}
-            </p>
-          </div>
-        </div>
-
-        {/* Contact details with quick action buttons */}
-        <div className="rounded-xl border p-4 bg-background space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Contact & Follow-up Channels
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <div className="flex items-center gap-2">
-              <Phone className="size-4 text-primary" />
-              <span className="font-semibold">{inquiry.phone}</span>
-              {inquiry.preferredContact && (
-                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                  Pref: {inquiry.preferredContact}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={`tel:${inquiry.phone}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <Phone className="size-3 text-primary" /> Call
-              </a>
-              {cleanPhone && (
-                <a
-                  href={`https://wa.me/${cleanPhone}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
-                >
-                  <Send className="size-3" /> WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-
-          {inquiry.email && (
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm pt-2 border-t">
-              <div className="flex items-center gap-2">
-                <Mail className="size-4 text-primary" />
-                <span>{inquiry.email}</span>
-              </div>
-              <a
-                href={`mailto:${inquiry.email}?subject=Hello Technology Enrollment Inquiry - ${inquiry.course || 'Technical Training'}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <Mail className="size-3 text-primary" /> Send Email
-              </a>
-            </div>
-          )}
-        </div>
-
-        {/* Message / Special Notes */}
-        <div className="rounded-xl border p-4 bg-muted/30">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            Student Message / Questions
-          </p>
-          {inquiry.message ? (
-            <p className="text-sm leading-6 text-slate-700 dark:text-slate-200 whitespace-pre-wrap">
-              {inquiry.message}
-            </p>
-          ) : (
-            <p className="text-xs italic text-muted-foreground">
-              No specific message or requirements provided with this inquiry.
-            </p>
-          )}
-        </div>
-
-        {/* Status Workflow Action Stepper */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary mb-3">
-            Advance Workflow Status
-          </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              onClick={() => onUpdateStatus(inquiry.id, 'New')}
-              disabled={saving || inquiry.status === 'New'}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition ${
-                inquiry.status === 'New'
-                  ? 'border-blue-500 bg-blue-500 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              } disabled:opacity-60`}
-            >
-              <AlertCircle className="size-3.5" />
-              New
-            </button>
-
-            <button
-              onClick={() => onUpdateStatus(inquiry.id, 'Contacted')}
-              disabled={saving || inquiry.status === 'Contacted'}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition ${
-                inquiry.status === 'Contacted'
-                  ? 'border-amber-500 bg-amber-500 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              } disabled:opacity-60`}
-            >
-              <Phone className="size-3.5" />
-              Contacted
-            </button>
-
-            <button
-              onClick={() => onUpdateStatus(inquiry.id, 'Enrolled')}
-              disabled={saving || isEnrolled}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition ${
-                isEnrolled
-                  ? 'border-emerald-500 bg-emerald-500 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              } disabled:opacity-60`}
-            >
-              <GraduationCap className="size-3.5" />
-              Enrolled
-            </button>
-
-            <button
-              onClick={() => onUpdateStatus(inquiry.id, 'Archived')}
-              disabled={saving || inquiry.status === 'Archived'}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition ${
-                inquiry.status === 'Archived'
-                  ? 'border-slate-600 bg-slate-600 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              } disabled:opacity-60`}
-            >
-              <Archive className="size-3.5" />
-              Archived
-            </button>
-          </div>
-        </div>
-
-        {/* Modal footer actions */}
-        <div className="flex items-center justify-between pt-2 border-t">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={async () => {
-              const ok = await confirm({
-                title: 'Delete Inquiry',
-                message: 'Are you sure you want to delete this inquiry permanently?',
-                confirmText: 'Delete',
-                variant: 'danger',
-              })
-              if (ok) {
-                onDelete(inquiry.id)
-                onClose()
-              }
-            }}
-            className="text-destructive hover:bg-destructive/10 border-destructive/30"
-          >
-            <Trash2 className="size-3.5 mr-1.5" /> Delete Inquiry
-          </Button>
-
-          <Button size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
-
-function InquiriesView(props: {
-  loading: boolean
-  inquiries: Inquiry[]
-  search: string
-  setSearch: (v: string) => void
-  statusFilter: string
-  setStatusFilter: (v: string) => void
-  savingId: string | null
-  updateStatus: (id: string, status: string) => void
-  bulkUpdateStatus: (ids: string[], status: string) => void
-  remove: (id: string) => void
-  bulkRemove: (ids: string[]) => void
-  overview: {
-    total: number
-    new: number
-    contacted: number
-    enrolled: number
-    converted?: number
-    archived: number
-  }
-}) {
-  const {
-    loading,
-    inquiries,
-    search,
-    setSearch,
-    statusFilter,
-    setStatusFilter,
-    savingId,
-    updateStatus,
-    bulkUpdateStatus,
-    remove,
-    bulkRemove,
-    overview,
-  } = props
-
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [detailInquiry, setDetailInquiry] = useState<Inquiry | null>(null)
-
-  const filtered = useMemo(
-    () =>
-      inquiries.filter((i) => {
-        if (!search.trim()) return true
-        const q = search.toLowerCase()
-        return (
-          i.studentName.toLowerCase().includes(q) ||
-          i.phone.toLowerCase().includes(q) ||
-          (i.email || '').toLowerCase().includes(q) ||
-          (i.course || '').toLowerCase().includes(q) ||
-          (i.message || '').toLowerCase().includes(q) ||
-          (i.experience || '').toLowerCase().includes(q)
-        )
-      }),
-    [inquiries, search]
-  )
-
-  // Selection helpers
-  const handleToggleSelect = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const handleSelectAll = () => {
-    if (selectedIds.size === filtered.length && filtered.length > 0) {
-      setSelectedIds(new Set())
-    } else {
-      setSelectedIds(new Set(filtered.map((i) => i.id)))
-    }
-  }
-
-  // Export handlers
-  const handleExportCsv = () => {
-    const itemsToExport =
-      selectedIds.size > 0
-        ? filtered.filter((i) => selectedIds.has(i.id))
-        : filtered
-    const dateStr = new Date().toISOString().slice(0, 10)
-    exportInquiriesToCsv(itemsToExport, `helloschool_inquiries_${dateStr}.csv`)
-  }
-
-  const handleExportExcel = () => {
-    // Downloads with Excel format
-    const url = `/api/admin/inquiries?format=excel${
-      statusFilter !== 'All' ? `&status=${encodeURIComponent(statusFilter)}` : ''
-    }`
-    window.open(url, '_blank')
-  }
-
-  // Bulk actions
-  const handleBulkStatus = (status: string) => {
-    const ids = Array.from(selectedIds)
-    if (ids.length === 0) return
-    bulkUpdateStatus(ids, status)
-    setSelectedIds(new Set())
-  }
-
-  const handleBulkDelete = () => {
-    const ids = Array.from(selectedIds)
-    if (ids.length === 0) return
-    bulkRemove(ids)
-    setSelectedIds(new Set())
-  }
-
-  const enrolledCount = overview.enrolled || overview.converted || 0
-  const conversionRate =
-    overview.total > 0 ? Math.round((enrolledCount / overview.total) * 100) : 0
-
-  return (
-    <div>
-      {/* ─── Interactive Stat Cards ─── */}
-      <div className="mb-6 grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        <button
-          onClick={() => setStatusFilter('All')}
-          className={`text-left rounded-2xl border p-4 transition shadow-sm ${
-            statusFilter === 'All'
-              ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-              : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total</span>
-            <Users className="size-4 text-slate-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-800 dark:text-white">{overview.total}</p>
-          <p className="mt-1 text-[11px] text-slate-400">All submissions</p>
-        </button>
-
-        <button
-          onClick={() => setStatusFilter('New')}
-          className={`text-left rounded-2xl border p-4 transition shadow-sm ${
-            statusFilter === 'New'
-              ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50 dark:bg-blue-950/40'
-              : 'border-blue-100 bg-blue-50/50 hover:border-blue-300 dark:border-blue-900/40 dark:bg-blue-950/20'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">New</span>
-            <AlertCircle className="size-4 text-blue-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-blue-700 dark:text-blue-300">{overview.new}</p>
-          <p className="mt-1 text-[11px] text-blue-600/70 dark:text-blue-400/70">Needs follow-up</p>
-        </button>
-
-        <button
-          onClick={() => setStatusFilter('Contacted')}
-          className={`text-left rounded-2xl border p-4 transition shadow-sm ${
-            statusFilter === 'Contacted'
-              ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50 dark:bg-amber-950/40'
-              : 'border-amber-100 bg-amber-50/50 hover:border-amber-300 dark:border-amber-900/40 dark:bg-amber-950/20'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Contacted</span>
-            <Phone className="size-4 text-amber-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-amber-700 dark:text-amber-300">{overview.contacted || 0}</p>
-          <p className="mt-1 text-[11px] text-amber-600/70 dark:text-amber-400/70">In discussion</p>
-        </button>
-
-        <button
-          onClick={() => setStatusFilter('Enrolled')}
-          className={`text-left rounded-2xl border p-4 transition shadow-sm ${
-            statusFilter === 'Enrolled'
-              ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50 dark:bg-emerald-950/40'
-              : 'border-emerald-100 bg-emerald-50/50 hover:border-emerald-300 dark:border-emerald-900/40 dark:bg-emerald-950/20'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Enrolled</span>
-            <GraduationCap className="size-4 text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-emerald-700 dark:text-emerald-300">{enrolledCount}</p>
-          <p className="mt-1 text-[11px] text-emerald-600/70 dark:text-emerald-400/70">
-            {overview.total > 0 ? `${conversionRate}% conversion` : 'Registered'}
-          </p>
-        </button>
-
-        <button
-          onClick={() => setStatusFilter('Archived')}
-          className={`text-left rounded-2xl border p-4 transition shadow-sm ${
-            statusFilter === 'Archived'
-              ? 'border-slate-500 ring-2 ring-slate-500/20 bg-slate-100 dark:bg-slate-800'
-              : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Archived</span>
-            <Archive className="size-4 text-slate-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-700 dark:text-slate-300">{overview.archived || 0}</p>
-          <p className="mt-1 text-[11px] text-slate-400">Closed records</p>
-        </button>
-      </div>
-
-      {/* ─── Filter Pills & Search & Export Bar ─── */}
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {['All', ...INQUIRY_STATUS].map((s) => (
-            <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                statusFilter === s
-                  ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              {s}
-              {s === 'All' && ` (${overview.total})`}
-              {s === 'New' && ` (${overview.new})`}
-              {s === 'Contacted' && ` (${overview.contacted || 0})`}
-              {s === 'Enrolled' && ` (${enrolledCount})`}
-              {s === 'Archived' && ` (${overview.archived || 0})`}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, phone, course..."
-              className="h-9 w-64 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs outline-none focus:ring-2 focus:ring-primary dark:border-slate-800 dark:bg-slate-900"
-            />
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCsv}
-            disabled={filtered.length === 0}
-            className="rounded-xl border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300"
-            title="Export filtered inquiries to CSV"
-          >
-            <Download className="mr-1.5 size-3.5 text-slate-500" />
-            Export CSV
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportExcel}
-            disabled={filtered.length === 0}
-            className="rounded-xl border-emerald-200 bg-emerald-50/40 text-xs font-medium text-emerald-800 hover:bg-emerald-100/50 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300"
-            title="Download Excel compatible CSV file with UTF-8 BOM"
-          >
-            <FileSpreadsheet className="mr-1.5 size-3.5 text-emerald-600" />
-            Export Excel
-          </Button>
-        </div>
-      </div>
-
-      {/* ─── Bulk Actions Bar (Shown when items are selected) ─── */}
-      {selectedIds.size > 0 && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/10 p-3.5 text-sm dark:bg-primary/15 animate-in fade-in">
-          <div className="flex items-center gap-2">
-            <CheckSquare className="size-4 text-primary" />
-            <span className="font-semibold text-primary">
-              {selectedIds.size} of {filtered.length} inquiries selected
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground mr-1">Mark selected as:</span>
-            <button
-              onClick={() => handleBulkStatus('Contacted')}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-            >
-              <Phone className="size-3" /> Contacted
-            </button>
-            <button
-              onClick={() => handleBulkStatus('Enrolled')}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
-            >
-              <GraduationCap className="size-3" /> Enrolled
-            </button>
-            <button
-              onClick={() => handleBulkStatus('Archived')}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <Archive className="size-3" /> Archived
-            </button>
-            <button
-              onClick={() => handleBulkStatus('New')}
-              className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
-            >
-              <RefreshCw className="size-3" /> New
-            </button>
-
-            <div className="h-4 w-px bg-primary/20 mx-1" />
-
-            <button
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              <Download className="size-3" /> Export Selected
-            </button>
-
-            <button
-              onClick={handleBulkDelete}
-              className="inline-flex items-center gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20"
-            >
-              <Trash2 className="size-3" /> Delete
-            </button>
-
-            <button
-              onClick={() => setSelectedIds(new Set())}
-              className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
-              title="Clear selection"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ─── Table ─── */}
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                <th className="w-10 px-4 py-3.5 text-center">
-                  <input
-                    type="checkbox"
-                    checked={filtered.length > 0 && selectedIds.size === filtered.length}
-                    onChange={handleSelectAll}
-                    className="size-4 rounded border-slate-300 text-primary focus:ring-primary"
-                    title="Select all"
-                  />
-                </th>
-                <th className="px-5 py-3.5 font-semibold">Student</th>
-                <th className="px-5 py-3.5 font-semibold">Course</th>
-                <th className="px-5 py-3.5 font-semibold">Contact & Channels</th>
-                <th className="px-5 py-3.5 font-semibold">Experience</th>
-                <th className="px-5 py-3.5 font-semibold">Submitted</th>
-                <th className="px-5 py-3.5 font-semibold">Status</th>
-                <th className="px-5 py-3.5 font-semibold">Workflow Action</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={9} className="px-5 py-16 text-center text-muted-foreground">
-                    <Loader2 className="mx-auto mb-3 size-6 animate-spin text-primary" />
-                    Loading inquiries...
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="px-5 py-16 text-center text-muted-foreground">
-                    No inquiries found matching your current filter.
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((i) => {
-                  const isSelected = selectedIds.has(i.id)
-                  const cleanPhone = cleanPhoneForChat(i.phone)
-                  const isEnrolled = i.status === 'Enrolled' || i.status === 'Converted'
-
-                  return (
-                    <tr
-                      key={i.id}
-                      className={`border-b last:border-0 transition hover:bg-muted/30 ${
-                        isSelected ? 'bg-primary/5' : ''
-                      }`}
-                    >
-                      {/* Checkbox */}
-                      <td className="w-10 px-4 py-4 text-center">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => handleToggleSelect(i.id)}
-                          className="size-4 rounded border-slate-300 text-primary focus:ring-primary"
-                        />
-                      </td>
-
-                      {/* Student Name */}
-                      <td className="px-5 py-4">
-                        <button
-                          onClick={() => setDetailInquiry(i)}
-                          className="text-left font-semibold text-slate-900 hover:text-primary dark:text-white"
-                        >
-                          {i.studentName}
-                        </button>
-                        {i.email && (
-                          <p className="text-xs text-muted-foreground">{i.email}</p>
-                        )}
-                        {i.message && (
-                          <p className="mt-1 line-clamp-1 text-[11px] text-slate-500 max-w-xs">
-                            "{i.message}"
-                          </p>
-                        )}
-                      </td>
-
-                      {/* Course */}
-                      <td className="px-5 py-4">
-                        <span className="inline-flex rounded-lg border bg-muted/50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-                          {i.course || 'General'}
-                        </span>
-                      </td>
-
-                      {/* Contact */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={`tel:${i.phone}`}
-                            className="font-medium text-slate-900 hover:underline dark:text-white"
-                          >
-                            {i.phone}
-                          </a>
-                          {cleanPhone && (
-                            <a
-                              href={`https://wa.me/${cleanPhone}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
-                              title="Chat on WhatsApp"
-                            >
-                              <Send className="size-3.5" />
-                            </a>
-                          )}
-                        </div>
-                        {i.preferredContact && (
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            Pref: {i.preferredContact}
-                          </p>
-                        )}
-                      </td>
-
-                      {/* Experience */}
-                      <td className="px-5 py-4">
-                        <span className="text-xs text-slate-600 dark:text-slate-400">
-                          {i.experience || '—'}
-                        </span>
-                      </td>
-
-                      {/* Date */}
-                      <td className="px-5 py-4 text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(i.createdAt).toLocaleDateString()}
-                      </td>
-
-                      {/* Status Selector */}
-                      <td className="px-5 py-4">
-                        <select
-                          value={isEnrolled ? 'Enrolled' : i.status}
-                          onChange={(e) => updateStatus(i.id, e.target.value)}
-                          disabled={savingId === i.id}
-                          className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
-                            STATUS_COLORS[i.status] || 'border-slate-200 bg-slate-50'
-                          } disabled:opacity-60 cursor-pointer`}
-                        >
-                          {INQUIRY_STATUS.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      {/* Quick 1-Click Workflow Advance Button */}
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        {i.status === 'New' && (
-                          <button
-                            onClick={() => updateStatus(i.id, 'Contacted')}
-                            disabled={savingId === i.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200 disabled:opacity-50"
-                            title="Mark as Contacted"
-                          >
-                            <Phone className="size-3" /> Contact
-                          </button>
-                        )}
-                        {i.status === 'Contacted' && (
-                          <button
-                            onClick={() => updateStatus(i.id, 'Enrolled')}
-                            disabled={savingId === i.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 disabled:opacity-50"
-                            title="Mark as Enrolled"
-                          >
-                            <GraduationCap className="size-3" /> Enroll
-                          </button>
-                        )}
-                        {isEnrolled && (
-                          <button
-                            onClick={() => updateStatus(i.id, 'Archived')}
-                            disabled={savingId === i.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 disabled:opacity-50"
-                            title="Archive Inquiry"
-                          >
-                            <Archive className="size-3" /> Archive
-                          </button>
-                        )}
-                        {i.status === 'Archived' && (
-                          <button
-                            onClick={() => updateStatus(i.id, 'New')}
-                            disabled={savingId === i.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200 disabled:opacity-50"
-                            title="Reopen Inquiry"
-                          >
-                            <RefreshCw className="size-3" /> Reopen
-                          </button>
-                        )}
-                      </td>
-
-                      {/* Row Actions */}
-                      <td className="px-5 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            onClick={() => setDetailInquiry(i)}
-                            className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
-                            title="View details"
-                          >
-                            <Eye className="size-4" />
-                          </button>
-                          <button
-                            onClick={() => remove(i.id)}
-                            disabled={savingId === i.id}
-                            className="rounded-lg border border-destructive/30 p-1.5 text-destructive transition hover:bg-destructive/10 disabled:opacity-50"
-                            title="Delete"
-                          >
-                            {savingId === i.id ? (
-                              <Loader2 className="size-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="size-4" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* ─── Detail Modal ─── */}
-      <InquiryDetailModal
-        inquiry={detailInquiry}
-        open={!!detailInquiry}
-        onClose={() => setDetailInquiry(null)}
-        onUpdateStatus={(id, s) => {
-          updateStatus(id, s)
-          setDetailInquiry((prev) => (prev ? { ...prev, status: s } : null))
-        }}
-        onDelete={remove}
-        saving={savingId === detailInquiry?.id}
-      />
-    </div>
-  )
-}
-
-/* ──────────────────────────────────────────────────────────────
-   Generic list view with search, add, edit, delete
-   ────────────────────────────────────────────────────────────── */
-type ColumnDef<T> = {
-  key: string
-  label: string
-  className?: string
-  render?: (value: any, row: T) => React.ReactNode
-}
-
-function ListView<T extends { id: string }>(props: {
-  title: string
-  subtitle?: string
-  loading: boolean
-  search: string
-  setSearch: (v: string) => void
-  items: T[]
-  searchableFields: string[]
-  onAdd: () => void
-  onEdit: (row: T) => void
-  onDelete: (id: string) => void
-  onPreview?: (row: T) => void
-  savingId: string | null
-  columns: ColumnDef<T>[]
-  addLabel: string
-}) {
-  const {
-    title,
-    subtitle,
-    loading,
-    search,
-    setSearch,
-    items,
-    searchableFields,
-    onAdd,
-    onEdit,
-    onDelete,
-    onPreview,
-    savingId,
-    columns,
-    addLabel,
-  } = props
-
-  const filtered = useMemo(
-    () =>
-      items.filter((i) => {
-        if (!search.trim()) return true
-        const q = search.toLowerCase()
-        return searchableFields.some((f) => {
-          const v = (i as any)[f]
-          return typeof v === 'string' && v.toLowerCase().includes(q)
-        })
-      }),
-    [items, search, searchableFields]
-  )
-
-  return (
-    <div>
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="text-xl font-bold">{title}</h2>
-          {subtitle && (
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="h-10 w-64 rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <Button onClick={onAdd} size="sm" className="rounded-lg">
-            <Plus className="mr-2 size-4" />
-            {addLabel}
-          </Button>
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border bg-card">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                {columns.map((c) => (
-                  <th
-                    key={c.key}
-                    className={`px-5 py-4 font-semibold ${c.className || ''}`}
-                  >
-                    {c.label}
-                  </th>
-                ))}
-                <th className="px-5 py-4 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + 1}
-                    className="px-5 py-16 text-center text-muted-foreground"
-                  >
-                    <Loader2 className="mx-auto mb-3 size-6 animate-spin" />
-                    Loading...
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + 1}
-                    className="px-5 py-16 text-center text-muted-foreground"
-                  >
-                    No items. Click "{addLabel}" to create one.
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b last:border-0 hover:bg-muted/20"
-                  >
-                    {columns.map((c) => (
-                      <td
-                        key={c.key}
-                        className={`px-5 py-4 align-middle ${c.className || ''}`}
-                      >
-                        {c.render
-                          ? c.render((row as any)[c.key], row)
-                          : (row as any)[c.key] ?? '—'}
-                      </td>
-                    ))}
-                    <td className="px-5 py-4 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        {onPreview && (
-                          <button
-                            onClick={() => onPreview(row)}
-                            className="inline-flex items-center rounded-lg border border-blue-500/30 p-2 text-blue-600 transition hover:bg-blue-500/10 dark:text-sky-400"
-                            title="SEO & Social Sharing Preview"
-                          >
-                            <Share2 className="size-4" />
-                          </button>
-                        )}
-                        <button
-                          onClick={() => onEdit(row)}
-                          disabled={savingId === row.id}
-                          className="inline-flex items-center rounded-lg border border-primary/30 p-2 text-primary transition hover:bg-primary/10 disabled:opacity-50"
-                          title="Edit"
-                        >
-                          {savingId === row.id ? (
-                            <Loader2 className="size-4 animate-spin" />
-                          ) : (
-                            <Pencil className="size-4" />
-                          )}
-                        </button>
-                        <button
-                          onClick={() => onDelete(row.id)}
-                          disabled={savingId === row.id}
-                          className="inline-flex items-center rounded-lg border border-destructive/30 p-2 text-destructive transition hover:bg-destructive/10 disabled:opacity-50"
-                          title="Delete"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ──────────────────────────────────────────────────────────────
-   Course editor modal
-   ────────────────────────────────────────────────────────────── */
-function CourseEditor({
-  open,
-  onClose,
-  initial,
-  onSave,
-  saving,
-  existingSlugs,
-}: {
-  open: boolean
-  onClose: () => void
-  initial: Course
-  onSave: (data: Course) => void
-  saving: boolean
-  existingSlugs: string[]
-}) {
-  const [form, setForm] = useState<Course>({
-    ...initial,
-    category: initial.category || 'General',
-    skills: initial.skills || [],
-    syllabus: initial.syllabus || [],
-  })
-  const [previewOpen, setPreviewOpen] = useState(false)
-  const [skillInput, setSkillInput] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [uploadingImage, setUploadingImage] = useState(false)
-  const isEdit = !!initial.id
-
-  useEffect(() => {
-    setForm({
-      ...initial,
-      skills: initial.skills || [],
-      syllabus: initial.syllabus || [],
-    })
-    setErrors({})
-  }, [initial, open])
-
-  function update<K extends keyof Course>(k: K, v: Course[K]) {
-    setForm((p) => ({ ...p, [k]: v }))
-  }
-
-  function addSkill() {
-    const s = skillInput.trim()
-    if (!s) return
-    if (form.skills.includes(s)) return
-    update('skills', [...form.skills, s])
-    setSkillInput('')
-  }
-
-  function removeSkill(idx: number) {
-    update(
-      'skills',
-      form.skills.filter((_, i) => i !== idx)
-    )
-  }
-
-  /* ─── Syllabus / Curriculum Operations ─── */
-  function addModule() {
-    const current = form.syllabus || []
-    const newMod: SyllabusModule = {
-      title: `Module ${current.length + 1}: `,
-      duration: '2 Weeks',
-      description: '',
-      lessons: [],
-      labMilestone: '',
-    }
-    update('syllabus', [...current, newMod])
-  }
-
-  function updateModule(modIdx: number, field: keyof SyllabusModule, val: any) {
-    const list = [...(form.syllabus || [])]
-    list[modIdx] = { ...list[modIdx], [field]: val }
-    update('syllabus', list)
-  }
-
-  function removeModule(modIdx: number) {
-    const list = (form.syllabus || []).filter((_, i) => i !== modIdx)
-    update('syllabus', list)
-  }
-
-  function moveModule(modIdx: number, direction: 'up' | 'down') {
-    const list = [...(form.syllabus || [])]
-    const targetIdx = direction === 'up' ? modIdx - 1 : modIdx + 1
-    if (targetIdx < 0 || targetIdx >= list.length) return
-    const temp = list[modIdx]
-    list[modIdx] = list[targetIdx]
-    list[targetIdx] = temp
-    update('syllabus', list)
-  }
-
-  function addLesson(modIdx: number, topic: string) {
-    const trimmed = topic.trim()
-    if (!trimmed) return
-    const list = [...(form.syllabus || [])]
-    const lessons = list[modIdx].lessons || []
-    if (lessons.includes(trimmed)) return
-    list[modIdx] = { ...list[modIdx], lessons: [...lessons, trimmed] }
-    update('syllabus', list)
-  }
-
-  function removeLesson(modIdx: number, lessonIdx: number) {
-    const list = [...(form.syllabus || [])]
-    list[modIdx] = {
-      ...list[modIdx],
-      lessons: (list[modIdx].lessons || []).filter((_, i) => i !== lessonIdx),
-    }
-    update('syllabus', list)
-  }
-
-  function loadCurriculumTemplate() {
-    const cat = (form.category || '').toLowerCase()
-    let template: SyllabusModule[] = []
-
-    if (cat.includes('mobile')) {
-      template = [
-        {
-          title: 'Module 1: Safety, Precision Tools & Hardware Teardown',
-          duration: '2 Weeks',
-          description: 'ESD ground isolation, precision screwdrivers, thermal opening plates, safe battery disconnect, and bezel separation.',
-          lessons: [
-            'ESD workstation safety & ground loop prevention',
-            'Heating plate & hot air adhesive softening techniques',
-            'Display, frame, and battery extraction without damage',
-            'Screw mapping and micro-bracket organization',
-          ],
-          labMilestone: 'Perform clean full teardown and reassembly of test smartphone units with 100% functional display and sensors.',
-        },
-        {
-          title: 'Module 2: Multimeter Diagnostics & Primary Power Rails',
-          duration: '3 Weeks',
-          description: 'Diode mode drop testing on FPC connectors, schematic interpretation, and DC power supply current draw analysis.',
-          lessons: [
-            'Diode mode readings vs reference ground values',
-            'VBUS, VBAT & VDD_MAIN power sequencing',
-            'DC bench power supply current draw signatures (short vs open)',
-            'Thermal imaging and freeze spray short isolation',
-          ],
-          labMilestone: 'Diagnose a non-powering board, locate glowing shorted capacitor on VDD_MAIN rail, and safely remove it to restore boot.',
-        },
-        {
-          title: 'Module 3: Micro-Soldering, Jumper Running & Port Rework',
-          duration: '3 Weeks',
-          description: 'Stereomicroscope soldering, micro-pencil tips, repairing severed traces, and replacing charge ports.',
-          lessons: [
-            'Microscope focus, lighting, and ergonomics',
-            '0.02mm insulated jumper wire routing for torn motherboard pads',
-            'UV-curable solder mask application and curing',
-            'Micro-USB and Type-C multi-pin port desoldering and replacement',
-          ],
-          labMilestone: 'Reconstruct two torn motherboard pads beneath an FPC connector using jumper wire and cure with UV solder mask.',
-        },
-        {
-          title: 'Module 4: BGA IC Reballing, Baseband & Charging Circuits',
-          duration: '4 Weeks',
-          description: 'Underfill glue removal, BGA stencil reballing, replacing power management ICs (PMIC) and charging ICs.',
-          lessons: [
-            'Black and clear underfill resin softening and scraping',
-            'Direct-heat stencils and solder paste reballing technique',
-            'PMIC, Tristar/Hydra charging IC, and audio IC replacement',
-            'Firmware flashing, error codes, and bootloop recovery',
-          ],
-          labMilestone: 'Successfully de-solder, clean pads, reball, and solder back a PMIC chip on a mobile motherboard with verified boot.',
-        },
-      ]
-    } else if (cat.includes('computer') || cat.includes('laptop')) {
-      template = [
-        {
-          title: 'Module 1: Motherboard Power Architecture & Multimeter Probing',
-          duration: '2 Weeks',
-          description: 'Laptop 19V/20V DC-in rail, charging circuit MOSFETs, and 3.3V/5V standby power generation.',
-          lessons: [
-            'DC-in jack testing, reverse polarity protection & 1st/2nd input MOSFETs',
-            'Current sensing resistor (VIN / CLR) voltage drop analysis',
-            'Standby power chip operation (3.3V / 5V always-on coils)',
-            'Coil resistance to ground measurements across all motherboard rails',
-          ],
-          labMilestone: 'Trace 19V rail on a dead laptop board, identify blown gate driver MOSFET, and restore primary DC rail.',
-        },
-        {
-          title: 'Module 2: Power Sequencing, S0/S3/S5 States & Signal Tracing',
-          duration: '3 Weeks',
-          description: 'Understanding laptop power-on sequence from RTC reset, AC_IN, to PM_SLP_S3# and CPU Vcore.',
-          lessons: [
-            'Intel / AMD power sequencing flowcharts and state diagrams',
-            'Embedded Controller (KBC / SIO) inputs: AC_IN, LID_SW#, PWRBTN#',
-            'Oscilloscope signal verification on 32.768 kHz RTC clock crystals',
-            'Memory power (VCC_DDR) and CPU core switching buck regulators',
-          ],
-          labMilestone: 'Connect 4-channel oscilloscope to probe power good signals and trace interrupted sequence on a no-POST motherboard.',
-        },
-        {
-          title: 'Module 3: BIOS/EC SPI Flashing & ME Region Cleaning',
-          duration: '2 Weeks',
-          description: 'Hardware SPI programmer usage, reading corrupted Flash ROMs, and building clean BIOS binaries.',
-          lessons: [
-            'CH341A / RT809F high-speed SPI programmer operations',
-            'Desoldering 8-pin and 16-pin SOIC / WSON flash chips',
-            'Intel Management Engine (ME) region cleaning for delayed shutdown fixes',
-            'Super I/O (ITE, ENE, Nuvoton) onboard programmable chip flashing',
-          ],
-          labMilestone: 'Desolder SPI chip, flash verified manufacturer binary with cleaned Intel ME region, and verify fast boot without delay.',
-        },
-        {
-          title: 'Module 4: Component Rework, Port Replacements & Cooling Systems',
-          duration: '3 Weeks',
-          description: 'Type-C power delivery controllers, HDMI port replacements, and thermal pipe & fan restoration.',
-          lessons: [
-            'USB-C PD negotiation controller troubleshooting (5V to 20V trigger)',
-            'Micro-soldering multi-pin HDMI and headphone jacks',
-            'Heat pipe vapor chamber testing and phase change thermal pad application',
-            'Liquid damage ultrasonic cleaning, corrosion mitigation, and conformal coating',
-          ],
-          labMilestone: 'Replace a broken Type-C power receptacle and repair liquid-damaged trace on a modern laptop board.',
-        },
-      ]
-    } else {
-      template = [
-        {
-          title: 'Module 1: Passive & Active Component Deep-Dive Diagnostics',
-          duration: '2 Weeks',
-          description: 'In-circuit vs out-of-circuit testing of capacitors, inductors, diodes, BJTs, and MOSFETs.',
-          lessons: [
-            'ESR capacitor testing and ripple current degradation',
-            'Diode forward voltage drops (Silicon vs Schottky vs Zener)',
-            'Bipolar junction transistors and N-channel / P-channel MOSFET gate triggering',
-            'Optocoupler isolation and feedback loop diagnostics',
-          ],
-          labMilestone: 'Identify high-ESR dried electrolytic capacitors and leaky MOSFETs in circuit using LCR meter and component tester.',
-        },
-        {
-          title: 'Module 2: Oscilloscope Mastering & Signal Waveform Analysis',
-          duration: '3 Weeks',
-          description: 'Digital storage oscilloscope triggers, probe calibration, PWM duty cycles, and noise detection.',
-          lessons: [
-            '10X probe compensation, grounding clips, and bandwidth considerations',
-            'PWM switching waveforms across SMPS MOSFET drain pins',
-            'Bus communication decoding: I2C clock/data, SPI, and UART waveforms',
-            'AC ripple voltage measurement on regulated DC power supplies',
-          ],
-          labMilestone: 'Capture and decode an I2C communication packet between a microcontroller and sensor using oscilloscope serial triggers.',
-        },
-        {
-          title: 'Module 3: Linear & Switched-Mode Power Supplies (SMPS)',
-          duration: '3 Weeks',
-          description: 'Flyback converters, forward topologies, buck-boost circuits, and TL431 regulation loops.',
-          lessons: [
-            'Hot side vs cold side isolation and safety isolation transformers',
-            'Bridge rectifiers, primary filter smoothing, and startup resistors',
-            'PWM controller ICs (UC3842, VIPer, TOPswitch) pinout diagnostics',
-            'Optocoupler & TL431 precision shunt regulator feedback loops',
-          ],
-          labMilestone: 'Troubleshoot a pulsing/clicking SMPS board, diagnose open feedback optocoupler, and restore stable DC output.',
-        },
-        {
-          title: 'Module 4: Schematic Reading, Boardviews & Fault Tree Strategy',
-          duration: '2 Weeks',
-          description: 'Decoding complex schematics, locating test points, and applying deductive fault isolation trees.',
-          lessons: [
-            'OpenBoardView and PDF schematic cross-referencing',
-            'Net naming conventions and signal direction arrows',
-            'Root cause failure analysis (overvoltage vs thermal breakdown)',
-            'Reverse engineering un-schematiced circuit sections',
-          ],
-          labMilestone: 'Given an unfamiliar broken circuit board without documentation, trace input-to-output and locate defective component.',
-        },
-      ]
-    }
-
-    update('syllabus', template)
-  }
-
-  function submit() {
-    const e: Record<string, string> = {}
-    if (!form.title.trim()) e.title = 'Title required'
-    if (!form.slug.trim()) e.slug = 'Slug required'
-    else if (
-      !isEdit &&
-      existingSlugs.includes(form.slug.trim())
-    )
-      e.slug = 'Slug already exists'
-    setErrors(e)
-    if (Object.keys(e).length > 0) return
-    onSave({
-      ...form,
-      category: form.category || 'General',
-    })
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={isEdit ? 'Edit Course & Curriculum' : 'Add New Course'}
-      width="max-w-5xl"
-    >
-      <div className="space-y-6">
-        {/* Core Info */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Course Title *">
-            <input
-              className={inputCls}
-              value={form.title}
-              onChange={(e) => update('title', e.target.value)}
-              placeholder="Mobile Phone Repair & Maintenance"
-            />
-            {errors.title && (
-              <span className="text-xs text-destructive">{errors.title}</span>
-            )}
-          </Field>
-          <Field label="URL Slug * (e.g. mobile-repair)">
-            <input
-              className={inputCls}
-              value={form.slug}
-              disabled={isEdit}
-              onChange={(e) =>
-                update(
-                  'slug',
-                  e.target.value
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')
-                    .replace(/[^a-z0-9-]/g, '')
-                )
-              }
-              placeholder="mobile-repair"
-            />
-            {errors.slug && (
-              <span className="text-xs text-destructive">{errors.slug}</span>
-            )}
-          </Field>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Level">
-            <input
-              className={inputCls}
-              value={form.level || ''}
-              onChange={(e) => update('level', e.target.value || null)}
-              placeholder="Beginner / Intermediate / Advanced"
-            />
-          </Field>
-          <Field label="Duration">
-            <input
-              className={inputCls}
-              value={form.duration || ''}
-              onChange={(e) => update('duration', e.target.value || null)}
-              placeholder="e.g. 3 months"
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Price">
-            <input
-              className={inputCls}
-              value={form.price || ''}
-              onChange={(e) => update('price', e.target.value || null)}
-              placeholder="ETB 6,500 or Contact for details"
-            />
-          </Field>
-          <Field label="Icon (emoji or short name)">
-            <input
-              className={inputCls}
-              value={form.icon || ''}
-              onChange={(e) => update('icon', e.target.value || null)}
-              placeholder="📱 or Smartphone"
-            />
-          </Field>
-          <Field label="Sort Order">
-            <input
-              type="number"
-              className={inputCls}
-              value={form.sortOrder}
-              onChange={(e) =>
-                update('sortOrder', Number(e.target.value) || 0)
-              }
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Cover Image (URL or Upload)">
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <input
-                  className={inputCls}
-                  value={form.image || ''}
-                  onChange={(e) => update('image', e.target.value || null)}
-                  placeholder="https://... or /images/..."
-                />
-                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs font-semibold hover:bg-muted transition">
-                  <Upload className="size-3.5" />
-                  {uploadingImage ? '...' : 'Upload'}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0]
-                      if (!f) return
-                      const fd = new FormData()
-                      fd.append('file', f)
-                      fd.append('folder', 'courses')
-                      try {
-                        setUploadingImage(true)
-                        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-                        const d = await res.json()
-                        if (d.url) {
-                          update('image', d.url)
-                        } else {
-                          alert(d.error || 'Failed to upload image')
-                        }
-                      } catch (err: any) {
-                        alert(err?.message || 'Upload failed')
-                      } finally {
-                        setUploadingImage(false)
-                      }
-                    }}
-                  />
-                </label>
-              </div>
-              {form.image && (
-                <div className="relative h-20 w-36 overflow-hidden rounded-xl border border-border bg-slate-900 shadow-xs">
-                  <img src={form.image} alt="Cover Preview" className="h-full w-full object-cover" />
-                </div>
-              )}
-            </div>
-          </Field>
-          <Field label="Status">
-            <div className="flex h-11 items-center">
-              <label className="inline-flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={form.published}
-                  onChange={(e) => update('published', e.target.checked)}
-                  className="size-4 accent-primary"
-                />
-                <span className="text-sm font-normal">Published on website</span>
-              </label>
-            </div>
-          </Field>
-        </div>
-
-        <Field label="Short Description">
-          <textarea
-            rows={3}
-            className={textareaCls}
-            value={form.description || ''}
-            onChange={(e) => update('description', e.target.value || null)}
-            placeholder="1-2 sentences describing the course..."
-          />
-        </Field>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Who This Course Is For">
-            <textarea
-              rows={2}
-              className={textareaCls}
-              value={form.audience || ''}
-              onChange={(e) => update('audience', e.target.value || null)}
-              placeholder="Beginners, technicians who want to upgrade..."
-            />
-          </Field>
-
-          <Field label="Prerequisites">
-            <textarea
-              rows={2}
-              className={textareaCls}
-              value={form.prerequisites || ''}
-              onChange={(e) => update('prerequisites', e.target.value || null)}
-              placeholder="Basic electricity knowledge..."
-            />
-          </Field>
-        </div>
-
-        {/* Skills editor */}
-        <div className="rounded-2xl border p-4 bg-muted/20">
-          <label className="mb-1.5 flex flex-col gap-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Skills & Competencies Overview
-          </label>
-          <div className="mb-2 flex gap-2">
-            <input
-              className={`${inputCls} flex-1 text-xs`}
-              value={skillInput}
-              onChange={(e) => setSkillInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  addSkill()
-                }
-              }}
-              placeholder="Type a skill and press Enter or click Add"
-            />
-            <Button type="button" variant="outline" size="sm" onClick={addSkill}>
-              Add
-            </Button>
-          </div>
-          {form.skills.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {form.skills.map((s, i) => (
-                <span
-                  key={i}
-                  className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs font-medium"
-                >
-                  {s}
-                  <button
-                    type="button"
-                    onClick={() => removeSkill(i)}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* ─── Curriculum & Syllabus Editor ─── */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/40 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
-            <div>
-              <h4 className="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <Layers className="size-4 text-primary" />
-                Course Curriculum & Practical Lab Milestones
-              </h4>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Define the multi-module progression, lecture topics, and hands-on practical lab milestones.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={loadCurriculumTemplate}
-                className="text-xs rounded-xl border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-              >
-                <Sparkles className="size-3.5 mr-1.5 text-amber-500" />
-                Load Template
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={addModule}
-                className="text-xs rounded-xl bg-primary"
-              >
-                <Plus className="size-3.5 mr-1.5" />
-                Add Module
-              </Button>
-            </div>
-          </div>
-
-          {(!form.syllabus || form.syllabus.length === 0) ? (
-            <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-muted-foreground dark:border-slate-800">
-              <Layers className="mx-auto mb-2 size-6 text-slate-400 opacity-60" />
-              <p className="font-semibold text-slate-700 dark:text-slate-300">No syllabus modules defined yet</p>
-              <p className="mt-1">Add modules manually or click "Load Template" to insert a standard practical curriculum.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {form.syllabus.map((mod, modIdx) => (
-                <div
-                  key={modIdx}
-                  className="rounded-2xl border border-slate-200 bg-white p-4.5 shadow-sm dark:border-slate-800 dark:bg-card space-y-3.5"
-                >
-                  {/* Module Header Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/60">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-                        Module {modIdx + 1}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => moveModule(modIdx, 'up')}
-                          disabled={modIdx === 0}
-                          className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                          title="Move up"
-                        >
-                          <ChevronUp className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveModule(modIdx, 'down')}
-                          disabled={modIdx === (form.syllabus || []).length - 1}
-                          className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                          title="Move down"
-                        >
-                          <ChevronDown className="size-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeModule(modIdx)}
-                      className="inline-flex items-center gap-1 text-xs text-destructive hover:underline"
-                    >
-                      <Trash2 className="size-3.5" /> Remove Module
-                    </button>
-                  </div>
-
-                  {/* Title & Duration */}
-                  <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
-                    <Field label="Module Title *">
-                      <input
-                        className={inputCls}
-                        value={mod.title}
-                        onChange={(e) => updateModule(modIdx, 'title', e.target.value)}
-                        placeholder="e.g. Module 1: DC Power Supply & Primary Rail Diagnostics"
-                      />
-                    </Field>
-                    <Field label="Duration">
-                      <input
-                        className={inputCls}
-                        value={mod.duration || ''}
-                        onChange={(e) => updateModule(modIdx, 'duration', e.target.value)}
-                        placeholder="e.g. 2 Weeks"
-                      />
-                    </Field>
-                  </div>
-
-                  {/* Description */}
-                  <Field label="Module Summary / Scope">
-                    <input
-                      className={inputCls}
-                      value={mod.description || ''}
-                      onChange={(e) => updateModule(modIdx, 'description', e.target.value)}
-                      placeholder="Short summary of lecture concepts and bench work..."
-                    />
-                  </Field>
-
-                  {/* Lessons / Topics Tags */}
-                  <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Topics / Lessons Covered
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        id={`new-lesson-${modIdx}`}
-                        className={`${inputCls} flex-1 text-xs`}
-                        placeholder="Type lesson/topic and press Enter..."
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault()
-                            const input = e.currentTarget
-                            addLesson(modIdx, input.value)
-                            input.value = ''
-                          }
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          const el = document.getElementById(`new-lesson-${modIdx}`) as HTMLInputElement | null
-                          if (el && el.value) {
-                            addLesson(modIdx, el.value)
-                            el.value = ''
-                          }
-                        }}
-                        className="text-xs"
-                      >
-                        Add Topic
-                      </Button>
-                    </div>
-
-                    {mod.lessons && mod.lessons.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {mod.lessons.map((lesson, lIdx) => (
-                          <span
-                            key={lIdx}
-                            className="inline-flex items-center gap-1 rounded-md border bg-muted/60 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-200"
-                          >
-                            <span>{lesson}</span>
-                            <button
-                              type="button"
-                              onClick={() => removeLesson(modIdx, lIdx)}
-                              className="text-muted-foreground hover:text-destructive"
-                            >
-                              <X className="size-3" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Practical Lab Milestone */}
-                  <div className="rounded-xl border border-amber-300/60 bg-amber-50/50 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/20">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5">
-                      <Wrench className="size-3.5" /> Practical Lab Milestone (Hands-On Exam)
-                    </div>
-                    <input
-                      className="h-9 w-full rounded-lg border border-amber-300/80 bg-white px-3 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-amber-500 dark:border-amber-900 dark:bg-slate-900 dark:text-slate-100"
-                      value={mod.labMilestone || ''}
-                      onChange={(e) => updateModule(modIdx, 'labMilestone', e.target.value)}
-                      placeholder="e.g. Isolate short to ground using voltage injection, locate thermal hotspot, and restore clean boot."
-                    />
-                    <p className="mt-1 text-[11px] text-amber-800/70 dark:text-amber-400/70">
-                      The hands-on benchmark test that trainees must independently accomplish in the practical lab.
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setPreviewOpen(true)}
-            className="gap-2 border-blue-500/30 text-xs text-blue-600 hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-blue-950/30"
-          >
-            <Share2 className="size-3.5" />
-            SEO & Social Preview
-          </Button>
-
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={onClose} disabled={saving}>
-              Cancel
-            </Button>
-            <Button onClick={submit} disabled={saving}>
-              {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
-              {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Course'}
-            </Button>
-          </div>
-        </div>
-
-        {previewOpen && (
-          <CourseSeoPreviewModal
-            open={previewOpen}
-            onClose={() => setPreviewOpen(false)}
-            course={form}
-          />
-        )}
-      </div>
-    </Modal>
-  )
-}
-
-/* ──────────────────────────────────────────────────────────────
-/* ──────────────────────────────────────────────────────────────
    Library editor modal
    ────────────────────────────────────────────────────────────── */
-export type CourseCurriculumActivity = {
+type CourseCurriculumActivity = {
   id: string
   title: string
   type: 'video' | 'quiz' | 'activity'
@@ -4278,13 +1777,13 @@ export type CourseCurriculumActivity = {
   quizNotes?: string
 }
 
-export type CourseCurriculumModule = {
+type CourseCurriculumModule = {
   id: string
   title: string
   lessons: CourseCurriculumActivity[]
 }
 
-export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
+const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
   {
     id: 'mod-1',
     title: 'Module 1: Professional Bench Safety & Diagnostic Setup',
@@ -4294,7 +1793,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 1: Stereo Microscope Focal Alignment & Optical Calibration',
         type: 'video',
         duration: '25 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Set 45x optical zoom on 0402 SMD pads and verify focal plane sharpness.',
       },
       {
@@ -4302,7 +1801,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 2: Multimeter Diode Mode Voltage Drop Fundamentals',
         type: 'video',
         duration: '30 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Red probe to chassis ground, black probe to signal line to measure forward voltage drop.',
       },
       {
@@ -4310,7 +1809,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 3: DC Bench Power Supply Current Profiling & Short Isolation',
         type: 'video',
         duration: '40 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Inject 1.0V with 2A current limit on VDD_MAIN and observe heat signature under rosin.',
       },
       {
@@ -4331,7 +1830,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 5: Primary Power Rail Tracing (VDD_MAIN / VPH_PWR)',
         type: 'video',
         duration: '35 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Locate primary DC-DC converter inductor and trace rail across bypass capacitors.',
       },
       {
@@ -4339,7 +1838,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 6: Secondary Buck Converters & LDO Voltage Drops',
         type: 'video',
         duration: '30 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Measure 0.8V core, 1.2V DRAM, and 1.8V IO rails in diode mode and live boot.',
       },
       {
@@ -4347,7 +1846,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 7: High-Z Line Testing & Open Circuit Detection',
         type: 'video',
         duration: '25 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Identify broken vias and trace line impedance to uncover cracked solder balls.',
       },
       {
@@ -4368,7 +1867,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 9: VBUS 5V Ingestion & OVP MOSFET Bypass Analysis',
         type: 'video',
         duration: '30 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Check Over-Voltage Protection (OVP) IC input/output voltage and gate trigger signals.',
       },
       {
@@ -4376,7 +1875,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 10: Type-C CC Orientation & PMIC Handshake Testing',
         type: 'video',
         duration: '25 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Verify CC1 and CC2 pull-down 5.1kΩ resistors for cable orientation recognition.',
       },
       {
@@ -4397,7 +1896,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 12: Micro-Jumper Bridging across Torn Motherboard Vias',
         type: 'video',
         duration: '45 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Run 0.01mm enameled copper wire beneath ripped BGA pads under 45x magnification.',
       },
       {
@@ -4405,7 +1904,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 13: UV Solder Mask Curing & SMT Pad Reconstruction',
         type: 'video',
         duration: '30 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Apply green UV solder mask curable resin and harden for 10 seconds with 365nm lamp.',
       },
       {
@@ -4426,7 +1925,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 15: High-Voltage Boost Diode & Inductor Testing',
         type: 'video',
         duration: '35 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Diagnose 15V-40V boost converter step-up loop and replace shorted Schottky diode.',
       },
       {
@@ -4434,7 +1933,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 16: OLED Display Power Rail Diagnostics & FPC Rework',
         type: 'video',
         duration: '40 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Check +4.6V (ELVDD) and -4.4V (ELVSS) negative charge pump outputs on OLED FPC connector.',
       },
       {
@@ -4455,7 +1954,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 18: Multi-Point Diagnostic QA Checklist',
         type: 'video',
         duration: '30 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Perform 24-point pre-delivery benchmark testing: sensors, audio IC, baseband, charging current.',
       },
       {
@@ -4463,7 +1962,7 @@ export const STANDARD_WORKSHOP_MODULES: CourseCurriculumModule[] = [
         title: 'Activity 19: Thermal Camera Secondary Diagnostics & Current Leak Detection',
         type: 'video',
         duration: '35 min',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         labExercise: 'Detect milliamp parasitic sleep-state battery drains and isolate warm ceramic capacitors.',
       },
       {
@@ -4663,7 +2162,7 @@ function LibraryEditor({
           title: `Activity 1: Bench Equipment Calibration & Voltage Verification`,
           type: 'video',
           duration: '30 min',
-          videoUrl: form.fileUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          videoUrl: form.fileUrl || '',
           labExercise: 'Measure voltage drop and inspect solder joints under microscope.',
         },
         {
@@ -4731,7 +2230,7 @@ function LibraryEditor({
         : `Activity ${totalActs}: Hands-On Bench Testing & Circuit Analysis`,
       type,
       duration: isQ ? '15 min · 10 Questions' : '30 min',
-      videoUrl: isQ ? '' : form.fileUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      videoUrl: isQ ? '' : form.fileUrl || '',
       labExercise: isQ ? '' : 'Measure diode mode voltage drop on test pads.',
       quizNotes: isQ ? 'Technical multiple-choice questions on safety and circuit verification.' : '',
     }
@@ -4839,7 +2338,6 @@ function LibraryEditor({
     (form.category && form.category.toLowerCase().includes('video')) ||
     (form.pages && (form.pages.toLowerCase().includes('hour') || form.pages.toLowerCase().includes('lesson')))
 
-  const lessonsList: any[] = Array.isArray(form.lessons) ? form.lessons : []
   const chaptersList: any[] = Array.isArray(form.chapters) ? form.chapters : []
 
   return (
@@ -5131,6 +2629,16 @@ function LibraryEditor({
                     <Eye className="size-3.5" /> {showVideoPreview ? 'Hide Player' : 'Test Player'}
                   </button>
                 )}
+                {form.fileUrl && !isVideoFormat && (
+                  <a
+                    href={form.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-sky-600 hover:underline"
+                  >
+                    <Eye className="size-3.5" /> Preview PDF Document
+                  </a>
+                )}
               </div>
             </div>
 
@@ -5153,9 +2661,33 @@ function LibraryEditor({
             </div>
 
             {/* Test Video Player Container */}
-            {showVideoPreview && form.fileUrl && (
+            {showVideoPreview && form.fileUrl && isVideoFormat && (
               <div className="mt-3 overflow-hidden rounded-2xl border bg-black aspect-video max-w-xl mx-auto shadow-lg">
                 <video src={form.fileUrl} controls className="size-full object-cover" />
+              </div>
+            )}
+
+            {/* Test PDF Reader Preview Container for Manuals */}
+            {!isVideoFormat && form.fileUrl && (
+              <div className="mt-3 overflow-hidden rounded-2xl border bg-slate-900 max-w-2xl mx-auto shadow-md">
+                <div className="flex items-center justify-between px-3 py-1.5 bg-slate-800 text-[11px] text-slate-300">
+                  <span className="font-semibold flex items-center gap-1.5">
+                    <BookOpen className="size-3.5 text-sky-400" /> PDF Reader Preview
+                  </span>
+                  <a
+                    href={form.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    Open in tab <ExternalLink className="size-3" />
+                  </a>
+                </div>
+                <iframe
+                  src={`${form.fileUrl}#toolbar=0`}
+                  className="w-full h-64 border-none"
+                  title="PDF Preview"
+                />
               </div>
             )}
           </div>

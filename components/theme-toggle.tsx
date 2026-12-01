@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from './theme-provider'
 import { useLanguage } from './language-provider'
@@ -12,7 +12,7 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ className = '', size = 'md' }: ThemeToggleProps) {
   const { resolvedTheme, toggleTheme } = useTheme()
-  const { language, t } = useLanguage()
+  const { t } = useLanguage()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {

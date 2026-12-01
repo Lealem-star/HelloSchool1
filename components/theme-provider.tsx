@@ -18,11 +18,9 @@ const STORAGE_KEY = 'hellotvet_theme'
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('system')
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark')
-  const [mounted, setMounted] = useState(false)
 
   // Initialize theme from localStorage or system preference
   useEffect(() => {
-    setMounted(true)
     const stored = localStorage.getItem(STORAGE_KEY) as Theme | null
     const initialTheme = stored || (localStorage.getItem('theme') as Theme | null) || 'system'
     setThemeState(initialTheme)

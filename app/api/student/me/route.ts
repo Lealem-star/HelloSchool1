@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getCurrentStudent, hashPassword } from '@/lib/student-auth'
+import { getPublishedCourses } from '@/lib/content'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,7 +10,7 @@ export async function GET() {
     const student = await getCurrentStudent()
 
     if (!student) {
-      // Return 200 with student: null to prevent red 401 errors in browser console
+      // Return 200 with student: null when there is no active authenticated session
       return NextResponse.json({ student: null }, { status: 200 })
     }
 
@@ -52,22 +53,8 @@ export async function GET() {
       } catch {}
     }
 
-    // Get courses info for enrolled course syllabus & workshop specs
-    const courses = await (prisma as any).course.findMany({
-      where: { published: true },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        category: true,
-        level: true,
-        duration: true,
-        syllabus: true,
-        skills: true,
-        image: true,
-        icon: true,
-      },
-    })
+    // Get static courses info for enrolled course syllabus & workshop specs
+    const courses = await getPublishedCourses()
 
     // Get all published digital library resources that the student can study/purchase
     const libraryResources = await (prisma as any).libraryResource.findMany({
@@ -110,7 +97,7 @@ export async function PATCH(req: Request) {
   try {
     const student = await getCurrentStudent()
     if (!student) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 })
     }
 
     const body = await req.json()

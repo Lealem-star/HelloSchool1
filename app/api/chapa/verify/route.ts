@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { getCurrentStudent } from '@/lib/student-auth'
+import { getCurrentStudent, createStudentSession } from '@/lib/student-auth'
 import { DIGITAL_CATALOG } from '@/lib/digital-catalog'
 
 export const dynamic = 'force-dynamic'
@@ -39,15 +39,22 @@ async function verifyAndActivateTransaction(
           status: 'success',
         }
       } else if (inlineJson?.data?.status === 'failed/cancelled') {
+        const rawMsg = (inlineJson.message || '').toLowerCase()
+        const isLowBalance = rawMsg.includes('insufficient') || rawMsg.includes('balance') || rawMsg.includes('funds')
         return {
           success: false,
-          cancelled: true,
-          error: inlineJson.message || 'Payment prompt was cancelled or timed out on your phone.',
+          pending: false,
+          cancelled: !isLowBalance,
+          reason: isLowBalance ? 'insufficient_balance' : 'cancelled',
+          error: isLowBalance
+            ? 'Insufficient balance in your mobile wallet. Please top up your account and try again.'
+            : (inlineJson.message || 'Payment prompt was cancelled or timed out on your phone.'),
         }
       } else if (inlineJson?.data?.status === 'pending') {
         return {
           success: false,
           pending: true,
+          reason: 'pending',
           message: 'Waiting for PIN authorization on your mobile phone...',
         }
       }
@@ -66,31 +73,79 @@ async function verifyAndActivateTransaction(
       })
 
       const chapaData = await verifyRes.json().catch(() => null)
-      if (chapaData?.status === 'success' && chapaData.data) {
-        if (chapaData.data.status === 'success') {
+      if (chapaData) {
+        const status = chapaData.data?.status || chapaData.status
+        const rawStatus = (status || '').toLowerCase()
+        const failureReason = chapaData.data?.failure_reason || chapaData.message || ''
+        const rawMsg = (failureReason || '').toLowerCase()
+
+        if (rawStatus === 'success') {
           isSuccessful = true
-          paymentData = chapaData.data
-        } else if (chapaData.data.status === 'failed/cancelled' || chapaData.data.status === 'failed') {
-          return {
-            success: false,
-            cancelled: true,
-            error: chapaData.data.failure_reason || 'Payment was cancelled or rejected on mobile.',
-          }
-        } else if (chapaData.data.status === 'pending') {
+          paymentData = chapaData.data || chapaData
+        } else if (rawStatus === 'pending') {
           return {
             success: false,
             pending: true,
-            message: 'Waiting for payment confirmation...',
+            reason: 'pending',
+            message: 'Waiting for payment confirmation on mobile phone...',
+          }
+        } else {
+          // Identify specific failure reason (Low balance, Cancelled, Timeout, Bank error)
+          let reason: 'insufficient_balance' | 'cancelled' | 'timeout' | 'bank_error' | 'failed' = 'failed'
+          let friendlyError = failureReason || 'Transaction could not be completed.'
+
+          if (
+            rawMsg.includes('insufficient') ||
+            rawMsg.includes('balance') ||
+            rawMsg.includes('low balance') ||
+            rawMsg.includes('funds')
+          ) {
+            reason = 'insufficient_balance'
+            friendlyError = 'Insufficient balance in your mobile money or bank account. Please top up your balance and try again.'
+          } else if (
+            rawMsg.includes('cancel') ||
+            rawMsg.includes('decline') ||
+            rawMsg.includes('reject') ||
+            rawStatus.includes('cancel')
+          ) {
+            reason = 'cancelled'
+            friendlyError = 'Payment was cancelled or rejected on mobile.'
+          } else if (
+            rawMsg.includes('timeout') ||
+            rawMsg.includes('time out') ||
+            rawMsg.includes('expired')
+          ) {
+            reason = 'timeout'
+            friendlyError = 'Payment authorization request timed out. Please try again.'
+          } else if (
+            rawMsg.includes('bank') ||
+            rawMsg.includes('service') ||
+            rawMsg.includes('network')
+          ) {
+            reason = 'bank_error'
+            friendlyError = failureReason || 'Bank or mobile network service encountered an error. Please try again.'
+          }
+
+          return {
+            success: false,
+            pending: false,
+            cancelled: reason === 'cancelled',
+            reason,
+            error: friendlyError,
+            rawMessage: failureReason,
           }
         }
       }
-    } catch {}
+    } catch (verifyErr) {
+      console.warn('Chapa verification call exception:', verifyErr)
+    }
   }
 
   if (!isSuccessful || !paymentData) {
     return {
       success: false,
       pending: true,
+      reason: 'pending',
       message: 'Payment verification in progress. Please approve on your phone.',
     }
   }
@@ -121,6 +176,13 @@ async function verifyAndActivateTransaction(
       success: false,
       error: 'Could not associate verified payment with a student account. Please log in.',
     }
+  }
+
+  // Ensure active student session so returning customer is seamlessly authenticated
+  try {
+    await createStudentSession(student.id)
+  } catch (sessErr) {
+    console.warn('Could not refresh student session cookie on verify:', sessErr)
   }
 
   // 4. Fetch resource details from Prisma or catalog fallback
@@ -288,30 +350,57 @@ export async function POST(request: Request) {
   }
 }
 
-// GET: handles Chapa return_url redirect
+// GET: handles Chapa return_url redirect when customer returns from Chapa hosted page
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const tx_ref = searchParams.get('tx_ref') || searchParams.get('trx_ref')
     const resourceId = searchParams.get('resourceId') || searchParams.get('enrolled')
+    const statusParam = searchParams.get('status')
 
     if (!tx_ref) {
       return NextResponse.redirect(new URL('/library', request.url))
     }
 
     const result = await verifyAndActivateTransaction(tx_ref, resourceId || undefined)
+    const targetCourseId = result.resourceId || resourceId || ''
 
-    if (result.success && result.resourceId) {
+    if (result.success) {
+      // ── 1. SUCCESS SCENARIO ──
+      // Redirect to Student Dashboard with payment=success so customer sees congratulation & access course
       return NextResponse.redirect(
-        new URL(`/student/dashboard?enrolled=${result.resourceId}&verified=1`, request.url)
+        new URL(
+          `/student/dashboard?payment=success&enrolled=${encodeURIComponent(targetCourseId)}&tx_ref=${encodeURIComponent(tx_ref)}`,
+          request.url
+        )
       )
     }
 
+    if (result.pending) {
+      // ── 2. PENDING SCENARIO ──
+      // Customer closed browser or returned before PIN authorization was completed
+      return NextResponse.redirect(
+        new URL(
+          `/cart?payment=pending&course=${encodeURIComponent(targetCourseId)}&tx_ref=${encodeURIComponent(tx_ref)}&message=${encodeURIComponent(result.error || 'Payment confirmation pending')}`,
+          request.url
+        )
+      )
+    }
+
+    // ── 3. FAILURE SCENARIO (Low balance, cancelled, timeout, bank error) ──
+    // Redirect back to Cart with exact reason so customer sees friendly message & can immediately retry
+    const reason = result.reason || (statusParam === 'failed' ? 'failed' : 'failed')
+    const errorMsg = result.error || 'Payment was not completed. Please try again.'
     return NextResponse.redirect(
-      new URL(`/student/dashboard?verified=1`, request.url)
+      new URL(
+        `/cart?payment=failed&reason=${encodeURIComponent(reason)}&message=${encodeURIComponent(errorMsg)}&course=${encodeURIComponent(targetCourseId)}&tx_ref=${encodeURIComponent(tx_ref)}`,
+        request.url
+      )
     )
-  } catch (error) {
+  } catch (error: any) {
     console.error('Chapa return handler error:', error)
-    return NextResponse.redirect(new URL('/student/dashboard', request.url))
+    return NextResponse.redirect(
+      new URL(`/cart?payment=failed&reason=failed&message=${encodeURIComponent('An unexpected error occurred during verification')}`, request.url)
+    )
   }
 }

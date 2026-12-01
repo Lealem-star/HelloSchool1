@@ -6,12 +6,12 @@ import { DIGITAL_CATALOG } from '@/lib/digital-catalog'
 export const dynamic = 'force-dynamic'
 
 function sanitizeEthiopianPhone(phoneInput?: string | null): string {
-  if (!phoneInput) return '0934551781'
+  if (!phoneInput) return '0911000000'
   // Remove non-digit characters
   const digits = phoneInput.replace(/\D/g, '')
   // If user entered an email or fewer than 9 digits
   if (!digits || digits.length < 9) {
-    return '0934551781'
+    return '0911000000'
   }
   // If 12 digits starting with 2519 or 2517 -> convert to 09... or 07...
   if (digits.startsWith('251') && digits.length === 12) {
@@ -25,8 +25,8 @@ function sanitizeEthiopianPhone(phoneInput?: string | null): string {
   if (digits.length === 10 && (digits.startsWith('09') || digits.startsWith('07'))) {
     return digits
   }
-  // Default to valid fallback
-  return '0934551781'
+  // Default to valid format
+  return '0911000000'
 }
 
 export async function POST(request: Request) {
@@ -132,11 +132,23 @@ export async function POST(request: Request) {
     }
 
     const [first, ...rest] = (body.fullName || student.fullName || 'Trainee Student').trim().split(/\s+/)
-    const firstName = first || 'Student'
-    const lastName = rest.join(' ') || 'Trainee'
+    const rawFirst = (first || 'Student').replace(/[^a-zA-Z0-9\-_]/g, '').slice(0, 30)
+    const rawLast = (rest.join(' ') || 'Trainee').replace(/[^a-zA-Z0-9\-_ ]/g, '').slice(0, 30)
+    const firstName = rawFirst || 'Student'
+    const lastName = rawLast || 'Trainee'
 
     const phone_number = sanitizeEthiopianPhone(body.phone || student.phone)
     const origin = request.headers.get('origin') || process.env.NEXTAUTH_URL || 'http://localhost:3000'
+
+    // Sanitize customization title and description to strictly follow Chapa API specifications:
+    // Only letters, numbers, hyphens, underscores, spaces, and dots are permitted.
+    const cleanCustomizationTitle = 'HelloTechnology'
+    const cleanCustomizationDescription = (title || 'Course Enrollment')
+      .replace(/&/g, 'and')
+      .replace(/[^a-zA-Z0-9\-_ .]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 50) || 'Course Enrollment'
 
     // Call Chapa's official Transaction Initialize endpoint
     const chapaPayload = {
@@ -150,8 +162,8 @@ export async function POST(request: Request) {
       callback_url: `${origin}/api/chapa/callback`,
       return_url: `${origin}/api/chapa/verify?tx_ref=${tx_ref}&resourceId=${encodeURIComponent(resourceId)}`,
       customization: {
-        title: 'HelloTechnology', // Must not exceed 16 characters per Chapa API
-        description: title.slice(0, 50),
+        title: cleanCustomizationTitle,
+        description: cleanCustomizationDescription,
       },
     }
 
@@ -167,9 +179,13 @@ export async function POST(request: Request) {
     const chapaResult = await chapaResponse.json()
 
     if (chapaResult.status !== 'success' || !chapaResult.data?.checkout_url) {
-      const errMsg = typeof chapaResult.message === 'object'
-        ? JSON.stringify(chapaResult.message)
-        : (chapaResult.message || 'Chapa initialization failed')
+      let errMsg = 'Chapa initialization failed'
+      if (typeof chapaResult.message === 'string') {
+        errMsg = chapaResult.message
+      } else if (typeof chapaResult.message === 'object' && chapaResult.message !== null) {
+        const values = Object.values(chapaResult.message).flat()
+        errMsg = values.join(', ') || JSON.stringify(chapaResult.message)
+      }
       console.error('Chapa init failure:', chapaResult, 'Payload:', chapaPayload)
       return NextResponse.json({ error: errMsg }, { status: 400 })
     }

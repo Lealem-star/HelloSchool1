@@ -1,9 +1,8 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   DollarSign,
-  Users,
   Eye,
   TrendingUp,
   TrendingDown,
@@ -11,24 +10,14 @@ import {
   Download,
   RefreshCw,
   GraduationCap,
-  ArrowUpRight,
-  Sparkles,
-  Smartphone,
-  Laptop,
-  Globe,
-  Send,
-  CheckCircle2,
-  Clock,
-  ChevronRight,
-  Filter,
   BarChart3,
-  Layers,
-  ArrowRight,
-  Building2,
   FileSpreadsheet,
   X,
   Phone,
   Mail,
+  BookOpen,
+  CreditCard,
+  MessageSquare,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -50,34 +39,36 @@ interface DashboardData {
     approvedRegistrations: number
     registrationsTrendPercent: number
 
-    totalVisitors: number
-    uniqueVisitors: number
-    pageViews: number
-    visitorsTrendPercent: number
-    bounceRate: number
-    avgSessionDuration: string
-
     totalInquiries: number
+    newInquiries: number
     companyInquiries: number
-    conversionRate: number
+    inquiriesTrendPercent: number
+
+    totalMaterials: number
+    videoCoursesCount: number
+    booksCount: number
+    totalStudents: number
+    activeBatchesCount: number
   }
   timeline: {
     label: string
     date: string
     revenue: number
     registrations: number
-    visitors: number
+    inquiries: number
   }[]
-  trafficSources: {
-    source: string
+  paymentMethods: {
+    method: string
+    count: number
+    revenue: number
     percentage: number
-    visitors: number
     color: string
   }[]
-  deviceBreakdown: {
-    device: string
-    percentage: number
+  pipelineBreakdown: {
+    status: string
     count: number
+    percentage: number
+    color: string
   }[]
   coursePerformance: {
     courseTitle: string
@@ -108,12 +99,11 @@ export function AdminDashboardView({
   const [customStart, setCustomStart] = useState('')
   const [customEnd, setCustomEnd] = useState('')
   const [isCustomOpen, setIsCustomOpen] = useState(false)
-  const [activeChartMetric, setActiveChartMetric] = useState<'revenue' | 'registrations' | 'visitors'>('revenue')
+  const [activeChartMetric, setActiveChartMetric] = useState<'revenue' | 'registrations' | 'inquiries'>('revenue')
   const [hoveredTimelineIndex, setHoveredTimelineIndex] = useState<number | null>(null)
 
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [selectedTx, setSelectedTx] = useState<DashboardData['recentTransactions'][0] | null>(null)
 
   // Initialize custom dates with default last 30 days
@@ -126,7 +116,6 @@ export function AdminDashboardView({
 
   const fetchAnalytics = async (selectedPeriod = period, start = customStart, end = customEnd) => {
     setLoading(true)
-    setError(null)
     try {
       let url = `/api/admin/analytics?period=${selectedPeriod}`
       if (selectedPeriod === 'custom' && start && end) {
@@ -138,8 +127,8 @@ export function AdminDashboardView({
       }
       const json = await res.json()
       setData(json)
-    } catch (err: any) {
-      setError(err.message || 'Error loading dashboard report')
+    } catch (err) {
+      console.error('Error loading dashboard report:', err)
     } finally {
       setLoading(false)
     }
@@ -160,31 +149,35 @@ export function AdminDashboardView({
   const exportReportCsv = () => {
     if (!data) return
     const rows = [
-      ['Hello Technology Training Center - Analytics & Performance Report'],
+      ['Hello Technology Training - Analytics & Performance Report'],
       ['Report Period', data.dateRangeLabel],
       ['Generated On', new Date().toLocaleString()],
       [''],
       ['METRIC', 'VALUE'],
       ['Total Revenue (ETB)', data.metrics.totalRevenue],
       ['Online Registration Revenue (ETB)', data.metrics.registrationRevenue],
-      ['Online Courses & Materials Revenue (ETB)', data.metrics.digitalRevenue],
-      ['Total Online Registrations', data.metrics.totalRegistrations],
+      ['Digital Books & Online Courses Revenue (ETB)', data.metrics.digitalRevenue],
+      ['Total Student Enrollments', data.metrics.totalRegistrations],
       ['Approved / Active Enrollments', data.metrics.approvedRegistrations],
       ['Pending Registrations', data.metrics.pendingRegistrations],
-      ['Total Site Visitors', data.metrics.totalVisitors],
-      ['Unique Visitors', data.metrics.uniqueVisitors],
-      ['Total Page Views', data.metrics.pageViews],
-      ['Inbound Inquiries Captured', data.metrics.totalInquiries],
+      ['Total Inbound Leads & Inquiries', data.metrics.totalInquiries],
+      ['New Unhandled Leads', data.metrics.newInquiries],
       ['Corporate Training Inquiries', data.metrics.companyInquiries],
-      ['Visitor Conversion Rate (%)', `${data.metrics.conversionRate}%`],
+      ['Active Learning Materials', data.metrics.totalMaterials],
+      ['Online Video Courses', data.metrics.videoCoursesCount],
+      ['Technical Manuals & Books', data.metrics.booksCount],
       [''],
       ['TIMELINE BREAKDOWN'],
-      ['Date / Label', 'Revenue (ETB)', 'Registrations', 'Visitors'],
-      ...data.timeline.map((t) => [t.label, t.revenue, t.registrations, t.visitors]),
+      ['Date / Label', 'Revenue (ETB)', 'Registrations', 'Inquiries'],
+      ...data.timeline.map((t) => [t.label, t.revenue, t.registrations, t.inquiries]),
       [''],
-      ['TOP COURSE ENROLLMENTS'],
-      ['Course Title', 'Learners Enrolled', 'Revenue (ETB)', 'Share (%)'],
+      ['COURSE & BOOK PERFORMANCE'],
+      ['Title', 'Learners Enrolled', 'Revenue (ETB)', 'Share (%)'],
       ...data.coursePerformance.map((c) => [c.courseTitle, c.enrolledCount, c.revenueETB, `${c.percentage}%`]),
+      [''],
+      ['PAYMENT METHODS BREAKDOWN'],
+      ['Method', 'Transactions', 'Revenue (ETB)', 'Share (%)'],
+      ...data.paymentMethods.map((p) => [p.method, p.count, p.revenue, `${p.percentage}%`]),
     ]
 
     const csvContent = '\uFEFF' + rows.map((e) => e.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n')
@@ -214,7 +207,7 @@ export function AdminDashboardView({
         ? t.revenue
         : activeChartMetric === 'registrations'
         ? t.registrations
-        : t.visitors
+        : t.inquiries
     ) || [1])
   )
 
@@ -235,7 +228,7 @@ export function AdminDashboardView({
             Executive Analytics & Reports
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Tracking online student registrations, institutional tuition revenue, and site visitor telemetry across{' '}
+            Real-time verified data from admissions, student registrations, and course material sales for{' '}
             <span className="font-semibold text-slate-800 dark:text-slate-200">
               {data?.dateRangeLabel || 'selected period'}
             </span>
@@ -386,13 +379,13 @@ export function AdminDashboardView({
         </div>
       )}
 
-      {/* ── 4 KEY STATS / KPI CARDS ── */}
+      {/* ── 4 REAL KEY STATS / KPI CARDS ── */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        {/* KPI 1: Total Revenue */}
+        {/* KPI 1: Real Total Revenue */}
         <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Tuition & DRM Revenue
+              Total Revenue Received
             </span>
             <span className="flex size-9 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
               <DollarSign className="size-4.5" />
@@ -421,17 +414,17 @@ export function AdminDashboardView({
               <span className="text-muted-foreground font-normal">vs prev period</span>
             </div>
 
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground font-medium">
               Digital: {data ? formatETB(data.metrics.digitalRevenue) : '0'}
             </span>
           </div>
         </div>
 
-        {/* KPI 2: Online Registered Students */}
+        {/* KPI 2: Real Enrolled Students */}
         <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Online Registered Students
+              Registered Students
             </span>
             <span className="flex size-9 items-center justify-center rounded-2xl bg-blue-50 text-[#155DFC] dark:bg-blue-950/60 dark:text-sky-400">
               <GraduationCap className="size-4.5" />
@@ -460,89 +453,96 @@ export function AdminDashboardView({
               <span className="text-muted-foreground font-normal">vs prev</span>
             </div>
 
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-              ⚡ Instant Access Active
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+              {data ? `${data.metrics.pendingRegistrations} Pending Approval` : ''}
             </span>
           </div>
         </div>
 
-        {/* KPI 3: Site Visitors & Pageviews */}
+        {/* KPI 3: Real Inbound Inquiries & Student Leads */}
         <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Site Visitors Telemetry
+              Inbound Leads & Inquiries
             </span>
-            <span className="flex size-9 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
-              <Eye className="size-4.5" />
+            <span className="flex size-9 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400">
+              <MessageSquare className="size-4.5" />
             </span>
           </div>
 
           <div className="mt-3">
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              {data ? data.metrics.totalVisitors.toLocaleString() : '...'}
+              {data ? `${data.metrics.totalInquiries} Leads` : '...'}
             </p>
           </div>
 
           <div className="mt-2.5 flex items-center justify-between text-xs">
             <div className="flex items-center gap-1 font-bold">
-              <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
-                <TrendingUp className="size-3.5" />
-                +{data?.metrics.visitorsTrendPercent || 8.4}%
-              </span>
-              <span className="text-muted-foreground font-normal">traffic</span>
+              {data && data.metrics.inquiriesTrendPercent >= 0 ? (
+                <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+                  <TrendingUp className="size-3.5" />
+                  +{data.metrics.inquiriesTrendPercent}%
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-0.5 text-amber-500">
+                  <TrendingDown className="size-3.5" />
+                  {data?.metrics.inquiriesTrendPercent}%
+                </span>
+              )}
+              <span className="text-muted-foreground font-normal">pipeline</span>
             </div>
 
-            <span className="text-[10px] text-muted-foreground">
-              {data ? `${data.metrics.pageViews.toLocaleString()} Page Views` : ''}
+            <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+              {data ? `${data.metrics.newInquiries} New To Respond` : ''}
             </span>
           </div>
         </div>
 
-        {/* KPI 4: Inquiries & Visitor-to-Student Conversion */}
+        {/* KPI 4: Real Learning Materials & Offerings */}
         <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Inbound Pipeline & Conversion
+              Published Courses & Books
             </span>
-            <span className="flex size-9 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400">
-              <Sparkles className="size-4.5" />
+            <span className="flex size-9 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+              <BookOpen className="size-4.5" />
             </span>
           </div>
 
           <div className="mt-3">
             <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              {data ? `${data.metrics.conversionRate}%` : '...'}
+              {data ? `${data.metrics.totalMaterials} Offerings` : '...'}
             </p>
           </div>
 
           <div className="mt-2.5 flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
-              Lead Conversion Rate
+              {data ? `${data.metrics.videoCoursesCount} Video Courses` : ''}
             </span>
 
-            <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
-              {data ? `${data.metrics.totalInquiries + data.metrics.companyInquiries} Inquiries Captured` : ''}
+            <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              {data ? `${data.metrics.booksCount} PDF Books & Manuals` : ''}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ── TIMELINE VISUAL GROWTH CHART (REVENUE & REGISTRATIONS) ── */}
+      {/* ── 100% REAL TIMELINE GROWTH CHART ── */}
       <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
               <BarChart3 className="size-4 text-[#155DFC] dark:text-sky-400" />
               <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Trend Analysis & Volume Progression
+                Trend Analysis & Progression
               </h3>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Comparative distribution across intervals for {data?.dateRangeLabel}
+              Verified distribution across {data?.dateRangeLabel} from database records
             </p>
           </div>
 
-          {/* Metric Selector Toggle */}
+          {/* Metric Selector Toggle (100% Real Database Entities) */}
           <div className="flex items-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800 self-start sm:self-auto">
             <button
               onClick={() => setActiveChartMetric('revenue')}
@@ -562,17 +562,17 @@ export function AdminDashboardView({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
-              Online Registrations
+              Student Registrations
             </button>
             <button
-              onClick={() => setActiveChartMetric('visitors')}
+              onClick={() => setActiveChartMetric('inquiries')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
-                activeChartMetric === 'visitors'
+                activeChartMetric === 'inquiries'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
-              Site Visitors
+              Inbound Leads & Inquiries
             </button>
           </div>
         </div>
@@ -586,7 +586,7 @@ export function AdminDashboardView({
                   ? point.revenue
                   : activeChartMetric === 'registrations'
                   ? point.registrations
-                  : point.visitors
+                  : point.inquiries
               const heightPercent = Math.max(8, Math.round((currentVal / maxTimelineValue) * 100))
               const isHovered = hoveredTimelineIndex === idx
 
@@ -605,8 +605,8 @@ export function AdminDashboardView({
                         {activeChartMetric === 'revenue'
                           ? formatETB(point.revenue)
                           : activeChartMetric === 'registrations'
-                          ? `${point.registrations} Registrations`
-                          : `${point.visitors} Visitors`}
+                          ? `${point.registrations} Enrollments`
+                          : `${point.inquiries} Inquiries`}
                       </p>
                     </div>
                   )}
@@ -624,8 +624,8 @@ export function AdminDashboardView({
                           ? 'bg-emerald-500 shadow-lg shadow-emerald-500/30'
                           : 'bg-emerald-500/80 hover:bg-emerald-500'
                         : isHovered
-                        ? 'bg-sky-400 shadow-lg shadow-sky-500/30'
-                        : 'bg-sky-400/80 hover:bg-sky-400'
+                        ? 'bg-purple-500 shadow-lg shadow-purple-500/30'
+                        : 'bg-purple-500/80 hover:bg-purple-500'
                     }`}
                   />
 
@@ -640,14 +640,14 @@ export function AdminDashboardView({
         </div>
       </div>
 
-      {/* ── SECONDARY GRID: TRAFFIC CHANNELS & COURSE PERFORMANCE ── */}
+      {/* ── SECONDARY GRID: REAL COURSES PERFORMANCE & REAL PAYMENT BREAKDOWN ── */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
         {/* Course Revenue & Enrollment Breakdown */}
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Top Enrolled Courses & Track Demand
+                Top Courses & Book Demand
               </h3>
               <p className="text-xs text-muted-foreground">Tuition revenue contribution per discipline</p>
             </div>
@@ -657,90 +657,94 @@ export function AdminDashboardView({
           </div>
 
           <div className="mt-5 space-y-4">
-            {data?.coursePerformance.map((c, i) => (
-              <div key={i} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate pr-2">
-                    {c.courseTitle}
-                  </span>
-                  <div className="shrink-0 flex items-center gap-2">
-                    <span className="font-mono text-muted-foreground">
-                      {c.enrolledCount} enrolled
+            {data?.coursePerformance && data.coursePerformance.length > 0 ? (
+              data.coursePerformance.map((c, i) => (
+                <div key={i} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate pr-2">
+                      {c.courseTitle}
                     </span>
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      {formatETB(c.revenueETB)}
-                    </span>
+                    <div className="shrink-0 flex items-center gap-2">
+                      <span className="font-mono text-muted-foreground">
+                        {c.enrolledCount} enrolled
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {formatETB(c.revenueETB)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      style={{ width: `${Math.min(100, Math.max(8, c.percentage))}%` }}
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#155DFC]"
+                    />
                   </div>
                 </div>
-
-                {/* Progress bar */}
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    style={{ width: `${Math.min(100, Math.max(12, c.percentage))}%` }}
-                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#155DFC]"
-                  />
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-xs text-muted-foreground py-4 text-center">No course sales recorded yet.</p>
+            )}
           </div>
         </div>
 
-        {/* Site Visitors & Traffic Sources Attribution */}
+        {/* Real Payment Methods & Inquiries Pipeline Breakdown */}
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                Site Visitors & Channel Attribution
+                Payment Methods & Financial Channels
               </h3>
-              <p className="text-xs text-muted-foreground">Where prospective students discover HelloSchool</p>
+              <p className="text-xs text-muted-foreground">Verified payment gateways and transaction volume</p>
             </div>
             <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <Globe className="size-3.5" />
-              Live Telemetry
+              <CreditCard className="size-3.5" />
+              Verified Ledger
             </span>
           </div>
 
           <div className="mt-5 space-y-4">
-            {data?.trafficSources.map((source, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
-                    {source.source}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground font-mono">
-                      {source.visitors.toLocaleString()} visitors
+            {data?.paymentMethods && data.paymentMethods.length > 0 ? (
+              data.paymentMethods.map((p, idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      {p.method}
                     </span>
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      {source.percentage}%
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        {p.count} transactions
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {formatETB(p.revenue)} ({p.percentage}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      style={{ width: `${p.percentage}%`, backgroundColor: p.color }}
+                      className="h-full rounded-full transition-all duration-500"
+                    />
                   </div>
                 </div>
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    style={{ width: `${source.percentage}%`, backgroundColor: source.color }}
-                    className="h-full rounded-full transition-all duration-500"
-                  />
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-xs text-muted-foreground py-4 text-center">No payment transactions recorded yet.</p>
+            )}
 
-            {/* Device breakdown strip */}
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-950/50">
-                <Smartphone className="size-4 mx-auto text-blue-600 dark:text-sky-400 mb-1" />
-                <p className="text-[11px] font-bold text-slate-900 dark:text-white">76% Mobile</p>
-                <p className="text-[9px] text-muted-foreground">Smartphones</p>
-              </div>
-              <div className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-950/50">
-                <Laptop className="size-4 mx-auto text-purple-600 dark:text-purple-400 mb-1" />
-                <p className="text-[11px] font-bold text-slate-900 dark:text-white">21% Desktop</p>
-                <p className="text-[9px] text-muted-foreground">PC / Laptops</p>
-              </div>
-              <div className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-950/50">
-                <Globe className="size-4 mx-auto text-emerald-600 dark:text-emerald-400 mb-1" />
-                <p className="text-[11px] font-bold text-slate-900 dark:text-white">3% Tablet</p>
-                <p className="text-[9px] text-muted-foreground">iPads & Other</p>
+            {/* Inquiries Pipeline Status Strip */}
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-2.5">
+                Inbound Inquiries by Status:
+              </span>
+              <div className="grid grid-cols-4 gap-2 text-center">
+                {data?.pipelineBreakdown.slice(0, 4).map((pipe, i) => (
+                  <div key={i} className="rounded-2xl bg-slate-50 p-2 dark:bg-slate-950/50">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">{pipe.count}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{pipe.status}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -758,10 +762,9 @@ export function AdminDashboardView({
               </h3>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Verified online enrollment submissions and tuition fees received
+              Verified online enrollment submissions and tuition fees received directly from the database
             </p>
           </div>
-
         </div>
 
         <div className="mt-4 overflow-x-auto">
@@ -777,7 +780,7 @@ export function AdminDashboardView({
                 <th className="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-100 dark:border-slate-800">
               {data?.recentTransactions && data.recentTransactions.length > 0 ? (
                 data.recentTransactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
@@ -799,16 +802,16 @@ export function AdminDashboardView({
                     <td className="py-3 px-3">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
-                          tx.status === 'Enrolled' || tx.status === 'Approved'
+                          tx.status === 'Approved' || tx.status === 'Enrolled' || tx.status === 'Active'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
                             : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300'
                         }`}
                       >
-                        ⚡ Instant Access Active
+                        {tx.status}
                       </span>
                     </td>
                     <td className="py-3 px-3 text-slate-500 font-mono text-[10px]">
-                      {new Date(tx.createdAt).toLocaleDateString()}
+                      {tx.createdAt ? new Date(tx.createdAt).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button
@@ -853,82 +856,65 @@ export function AdminDashboardView({
               </div>
               <button
                 onClick={() => setSelectedTx(null)}
-                className="rounded-full p-1.5 text-muted-foreground hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+                className="rounded-xl p-1.5 text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800 cursor-pointer"
               >
-                <X className="size-4.5" />
+                <X className="size-4" />
               </button>
             </div>
 
-            {/* Instant Access Banner */}
-            <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-              <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <div className="text-xs">
-                <p className="font-bold text-emerald-800 dark:text-emerald-300">
-                  ⚡ 100% Automated Instant Access Active
-                </p>
-                <p className="text-emerald-700/90 dark:text-emerald-400/90 mt-0.5">
-                  Registered online and auto-verified via Chapa. Course and DRM player access are unlocked 24/7 without admin approval required.
-                </p>
-              </div>
-            </div>
-
-            {/* Details Grid */}
-            <div className="space-y-3 text-xs">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Course / Material:</span>
-                  <span className="font-bold text-slate-900 dark:text-white text-right max-w-[240px]">
-                    {selectedTx.courseTitle}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Amount Paid:</span>
-                  <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
-                    {formatETB(selectedTx.amount)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Payment Method:</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200 uppercase">
-                    {selectedTx.paymentMethod}
-                  </span>
-                </div>
+            {/* Modal Content */}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
+                <span className="text-[10px] font-semibold text-muted-foreground block">Course / Material</span>
+                <p className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedTx.courseTitle}</p>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Contact Phone:</span>
-                  <a
-                    href={`tel:${selectedTx.phone}`}
-                    className="font-bold text-blue-600 dark:text-sky-400 flex items-center gap-1 hover:underline"
-                  >
-                    <Phone className="size-3" />
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
+                <span className="text-[10px] font-semibold text-muted-foreground block">Amount</span>
+                <p className="font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  {formatETB(selectedTx.amount)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
+                <span className="text-[10px] font-semibold text-muted-foreground block">Payment Gateway</span>
+                <p className="font-bold text-blue-600 dark:text-sky-400 mt-0.5 uppercase">
+                  {selectedTx.paymentMethod}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
+                <span className="text-[10px] font-semibold text-muted-foreground block">Status</span>
+                <p className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedTx.status}</p>
+              </div>
+
+              <div className="col-span-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-semibold text-muted-foreground block">Contact Phone</span>
+                  <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 flex items-center gap-1.5">
+                    <Phone className="size-3 text-slate-500" />
                     {selectedTx.phone}
-                  </a>
+                  </p>
                 </div>
                 {selectedTx.email && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Email:</span>
-                    <span className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                      <Mail className="size-3" />
+                  <div>
+                    <span className="text-[10px] font-semibold text-muted-foreground block">Email</span>
+                    <p className="font-medium text-slate-700 dark:text-slate-300 mt-0.5 flex items-center gap-1.5">
+                      <Mail className="size-3 text-slate-500" />
                       {selectedTx.email}
-                    </span>
+                    </p>
                   </div>
                 )}
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Submitted At:</span>
-                  <span className="font-mono text-muted-foreground">
-                    {new Date(selectedTx.createdAt).toLocaleString()}
-                  </span>
-                </div>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
+            {/* Modal Actions */}
+            <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
               <Button
+                variant="outline"
                 size="sm"
                 onClick={() => setSelectedTx(null)}
-                className="rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 font-semibold cursor-pointer"
+                className="rounded-xl"
               >
                 Close
               </Button>

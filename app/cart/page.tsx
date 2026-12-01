@@ -19,7 +19,7 @@ export default async function CartPage() {
 
   // Map TVET practical courses so they can be enrolled via Cart as well
   const mappedCourses: PublicLibraryItem[] = courses.map((c) => {
-    const numericPrice = parseInt(c.price.replace(/[^\d]/g, ''), 10) || 0
+    const numericPrice = parseInt((c.price || '').replace(/[^\d]/g, ''), 10) || 0
     return {
       id: c.slug,
       title: c.title,
@@ -34,7 +34,7 @@ export default async function CartPage() {
       level: c.level,
       rating: 5.0,
       reviewCount: 48,
-      instructor: 'Hello Technology Training Center',
+      instructor: 'Hello Technology Training',
       instructorRole: 'Technical Instructor',
       language: 'Amharic / English',
       description: c.description,

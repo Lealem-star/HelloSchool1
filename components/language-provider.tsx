@@ -27,8 +27,8 @@ export const translations = {
     languageToggle: 'Change Language',
 
     // Branding
-    schoolTitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል',
-    schoolSubtitle: 'Hello Technology Training Center',
+    schoolTitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ',
+    schoolSubtitle: 'Hello Technology Training',
     
     // Quick Actions
     exploreCourses: 'Explore Courses',
@@ -57,8 +57,8 @@ export const translations = {
     languageToggle: 'ቋንቋ ይምረጡ',
 
     // Branding
-    schoolTitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል',
-    schoolSubtitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል · ባሕር ዳር',
+    schoolTitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ',
+    schoolSubtitle: 'ሄሎ ቴክኖሎጂ ማሰልጠኛ · ባሕር ዳር',
 
     // Quick Actions
     exploreCourses: 'ስልጠናዎችን ይመልከቱ',
@@ -82,10 +82,8 @@ const STORAGE_KEY = 'hellotvet_lang'
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>('am') // Default to Amharic (or English as chosen)
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
     const stored = localStorage.getItem(STORAGE_KEY) as Language | null
     if (stored === 'am' || stored === 'en') {
       setLanguageState(stored)

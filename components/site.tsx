@@ -37,6 +37,7 @@ import {
   Award,
   LogOut,
   CheckCheck,
+  CheckCircle2,
   Compass,
   ShoppingBag,
 } from 'lucide-react'
@@ -58,20 +59,20 @@ export function Logo() {
   const { language } = useLanguage()
 
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label="ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል">
+    <Link href="/" className="flex items-center gap-3" aria-label="ሄሎ ቴክኖሎጂ ማሰልጠኛ">
       <img
-        src="/images/helloschool.jpg"
-        alt="ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል"
-        className="h-9 sm:h-10 w-auto object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105"
+        src="/images/helloschool.jpg?v=2"
+        alt="ሄሎ ቴክኖሎጂ ማሰልጠኛ"
+        className="size-9 sm:size-10 rounded-full object-cover drop-shadow-sm transition-transform duration-300 hover:scale-105"
       />
       <div className="flex flex-col">
         <span className="font-bold text-foreground text-sm sm:text-base leading-tight tracking-tight">
-          ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል
+          ሄሎ ቴክኖሎጂ ማሰልጠኛ
         </span>
         <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline-block">
           {language === 'am'
-            ? 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል · ባሕር ዳር'
-            : 'Hello Technology Training Center'}
+            ? 'ሄሎ ቴክኖሎጂ ማሰልጠኛ · ባሕር ዳር'
+            : 'Hello Technology Training'}
         </span>
       </div>
     </Link>
@@ -81,11 +82,12 @@ export function Logo() {
 const navItems = [
   { href: '/', labelEn: 'Home', labelAm: 'መነሻ' },
   { href: '/library', labelEn: 'Online Courses', labelAm: 'ኦንላይን ኮርሶች' },
+  { href: '/books', labelEn: 'Books', labelAm: 'መጻሕፍት' },
   { href: '/about', labelEn: 'About', labelAm: 'ስለ እኛ' },
   { href: '/contact', labelEn: 'Contact', labelAm: 'አግኙን' },
 ]
 
-export function ScrollProgressBar() {
+function ScrollProgressBar() {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -111,7 +113,7 @@ export function ScrollProgressBar() {
   )
 }
 
-export function BackToTopButton() {
+function BackToTopButton() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -140,45 +142,13 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const [student, setStudent] = useState<any>({ fullName: 'Mekonen Alemayehu', studentId: 'STU-26-8921' })
-  const [cartCount, setCartCount] = useState(1)
-  const [notifications, setNotifications] = useState([
-    {
-      id: '1',
-      title: '🎉 2+1 በነፃ ልዩ ማበረታቻ!',
-      titleEn: '🎉 Special Promotion: 2+1 Free!',
-      desc: 'ከሁለት ስልጠናዎች በላይ ለሚመዘገቡ አንድ ስልጠና በነፃ ተጨምሯል።',
-      descEn: 'Register for 2+ courses and get 1 completely free this month.',
-      time: '10m ago',
-      unread: true,
-      link: '/#courses',
-    },
-    {
-      id: '2',
-      title: '🚀 አዲስ የተግባር ባች ተከፍቷል',
-      titleEn: '🚀 Practical TVET Cohort Intake Open',
-      desc: 'የጥቅምት 2026 የተግባር ስልጠና ምዝገባ ክፍት ነው።',
-      descEn: 'Morning and evening practical TVET workshop slots now available.',
-      time: '2h ago',
-      unread: true,
-      link: '/register',
-    },
-    {
-      id: '3',
-      title: '🏆 ሰርተፊኬቶች ዝግጁ ናቸው',
-      titleEn: '🏆 Accredited Certificates Ready',
-      desc: 'በAchievements ገፅ ላይ የተጠናቀቁ ሰርተፊኬቶችን ያረጋግጡ።',
-      descEn: 'View and download accredited TVET certificates in Achievements.',
-      time: '1d ago',
-      unread: false,
-      link: '/achievements',
-    },
-  ])
+  const [student, setStudent] = useState<any>(null)
+  const [cartCount, setCartCount] = useState(0)
+  const [notifications, setNotifications] = useState<any[]>([])
   const pathname = usePathname()
   const { language, t } = useLanguage()
   const isAm = language === 'am'
 
-  // Student portal check: Notifications, Cart, and Profile are ONLY present on student portal
   const isStudentPortal = Boolean(
     pathname &&
       (pathname.startsWith('/profile') ||
@@ -189,6 +159,7 @@ export function Header() {
         pathname.startsWith('/learn') ||
         pathname.startsWith('/cart'))
   )
+  const showStudentControls = Boolean(student)
 
   useEffect(() => {
     function handleScroll() {
@@ -203,7 +174,7 @@ export function Header() {
   useEffect(() => {
     let isMounted = true
 
-    // Check localStorage immediately for cached student profile/avatar
+    // Check localStorage immediately for cached student profile/avatar if authenticated
     try {
       const cachedAvatar = localStorage.getItem('hellotvet_student_avatar')
       const cachedName = localStorage.getItem('hellotvet_student_name')
@@ -216,42 +187,51 @@ export function Header() {
       }
     } catch {}
 
-    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
+    fetch('/api/student/me')
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return
         if (data.student) {
-          setStudent((prev: any) => {
-            const cachedAvatar = typeof window !== 'undefined' ? localStorage.getItem('hellotvet_student_avatar') : null
-            const cachedName = typeof window !== 'undefined' ? localStorage.getItem('hellotvet_student_name') : null
-            return {
-              ...prev,
-              ...data.student,
-              fullName: cachedName || data.student.fullName || prev?.fullName || '',
-              avatarUrl: cachedAvatar || data.student.avatarUrl || prev?.avatarUrl || null,
-            }
-          })
+          setStudent(data.student)
+          if (typeof window !== 'undefined') {
+            if (data.student.fullName) localStorage.setItem('hellotvet_student_name', data.student.fullName)
+            if (data.student.avatarUrl) localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
+          }
+        } else {
+          setStudent(null)
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('hellotvet_student_name')
+            localStorage.removeItem('hellotvet_student_avatar')
+          }
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (isMounted) setStudent(null)
+      })
 
     // Check cart storage
-    try {
-      const savedCourse = localStorage.getItem('hellotvet_cart_course')
-      const savedCart = localStorage.getItem('hellotvet_cart')
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setCartCount(parsed.length)
+    const updateCartCount = () => {
+      try {
+        const savedCourse = localStorage.getItem('hellotvet_cart_course')
+        const savedCart = localStorage.getItem('hellotvet_cart')
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart)
+          if (Array.isArray(parsed)) {
+            setCartCount(parsed.length)
+            return
+          }
         }
-      } else if (savedCourse) {
-        setCartCount(1)
-      } else {
-        setCartCount(1) // match screenshot default
+        if (savedCourse) {
+          setCartCount(1)
+        } else {
+          setCartCount(0)
+        }
+      } catch {
+        setCartCount(0)
       }
-    } catch {
-      setCartCount(1)
     }
+
+    updateCartCount()
 
     // Real-time listener for profile avatar/name updates
     const handleAvatarUpdate = (e: any) => {
@@ -266,13 +246,42 @@ export function Header() {
       } catch {}
     }
 
+    // Load dynamic notifications and sync read state
+    const fetchNotifications = async () => {
+      try {
+        const res = await fetch('/api/student/notifications')
+        const data = await res.json()
+        if (data.notifications && Array.isArray(data.notifications)) {
+          let readIds: string[] = []
+          try {
+            const stored = localStorage.getItem('hellotvet_read_notifications')
+            if (stored) readIds = JSON.parse(stored)
+          } catch {}
+
+          const reconciled = data.notifications.map((n: any) => ({
+            ...n,
+            unread: !readIds.includes(n.id),
+          }))
+          setNotifications(reconciled)
+        }
+      } catch {}
+    }
+
+    fetchNotifications()
+
     window.addEventListener('storage', handleAvatarUpdate)
     window.addEventListener('student-avatar-updated', handleAvatarUpdate as EventListener)
+    window.addEventListener('storage', updateCartCount)
+    window.addEventListener('cart-updated', updateCartCount)
+    window.addEventListener('notifications-updated', fetchNotifications)
 
     return () => {
       isMounted = false
       window.removeEventListener('storage', handleAvatarUpdate)
       window.removeEventListener('student-avatar-updated', handleAvatarUpdate as EventListener)
+      window.removeEventListener('storage', updateCartCount)
+      window.removeEventListener('cart-updated', updateCartCount)
+      window.removeEventListener('notifications-updated', fetchNotifications)
     }
   }, [])
 
@@ -304,11 +313,52 @@ export function Header() {
     window.location.replace('/')
   }
 
+  const markNotificationRead = (id: string, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, unread: false } : n))
+    )
+    try {
+      const stored = localStorage.getItem('hellotvet_read_notifications')
+      const readIds: string[] = stored ? JSON.parse(stored) : []
+      if (!readIds.includes(id)) {
+        readIds.push(id)
+        localStorage.setItem('hellotvet_read_notifications', JSON.stringify(readIds))
+      }
+    } catch {}
+  }
+
   const markAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+    try {
+      const allIds = notifications.map((n) => n.id)
+      localStorage.setItem('hellotvet_read_notifications', JSON.stringify(allIds))
+    } catch {}
   }
 
   const unreadCount = notifications.filter((n) => n.unread).length
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'certificate':
+        return <Award className="size-4 text-amber-500 shrink-0" />
+      case 'course_unlocked':
+        return <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+      case 'progress':
+        return <BookOpen className="size-4 text-sky-500 shrink-0" />
+      case 'registration_approved':
+        return <GraduationCap className="size-4 text-emerald-500 shrink-0" />
+      case 'registration_pending':
+        return <Clock3 className="size-4 text-amber-500 shrink-0" />
+      case 'announcement':
+        return <Sparkles className="size-4 text-blue-500 shrink-0" />
+      default:
+        return <Bell className="size-4 text-sky-500 shrink-0" />
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50">
@@ -325,7 +375,7 @@ export function Header() {
 
           {/* Public Nav Links (Hidden on Student Portal) */}
           {!isStudentPortal && (
-            <nav className="hidden items-center gap-6 xl:gap-7 lg:flex" aria-label="Main navigation">
+            <nav className="hidden items-center gap-2 xl:gap-2.5 lg:flex" aria-label="Main navigation">
               {navItems.map((item) => {
                 const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
                 const label = isAm ? item.labelAm : item.labelEn
@@ -333,10 +383,10 @@ export function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative text-sm font-medium transition-colors py-1 ${
+                    className={`relative inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200 select-none ${
                       active
-                        ? 'text-foreground font-semibold after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-blue-600 dark:after:bg-sky-400 after:shadow-[0_0_8px_rgba(37,99,235,0.8)]'
-                        : 'text-muted-foreground hover:text-foreground'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 scale-[1.02]'
+                        : 'text-muted-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:hover:text-sky-300 hover:scale-[1.03] active:scale-[0.98]'
                     }`}
                   >
                     {label}
@@ -346,72 +396,25 @@ export function Header() {
             </nav>
           )}
 
-          {/* ── Right-End Controls: Student Portal vs Public Site ── */}
-          {isStudentPortal ? (
-            /* ── STUDENT PORTAL CONTROLS (Notification + Cart + Profile Dropdown + Language + Theme) ── */
+          {/* ── Right-End Controls: Student Controls vs Public Site Controls ── */}
+          {showStudentControls ? (
+            /* ── STUDENT CONTROLS (Notification + Cart + Profile Dropdown + Language + Theme) ── */
             <div className="hidden items-center gap-3 lg:flex">
               {/* Notification Bell */}
-              <div className="relative">
-                <button
-                  data-notifications-trigger
-                  onClick={() => {
-                    setNotificationsOpen(!notificationsOpen)
-                    setProfileOpen(false)
-                  }}
-                  aria-label="Notifications"
-                  className="relative flex size-9 items-center justify-center rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition-colors"
-                >
-                  <Bell className="size-5" />
-                  {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
-                  )}
-                </button>
-
-                {/* Notification Popover */}
-                {notificationsOpen && (
-                  <div
-                    data-notifications-menu
-                    className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-border/80 bg-background/95 p-3 shadow-2xl backdrop-blur-xl animate-fade-in z-50 text-foreground"
-                  >
-                    <div className="flex items-center justify-between px-2 pb-2 pt-1 border-b">
-                      <span className="font-bold text-sm">
-                        {isAm ? 'ማስታወቂያዎች' : 'Notifications'}
-                      </span>
-                      {unreadCount > 0 && (
-                        <button
-                          onClick={markAllRead}
-                          className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1"
-                        >
-                          <CheckCheck className="size-3" />
-                          {isAm ? 'ሁሉንም አንብብ' : 'Mark all read'}
-                        </button>
-                      )}
-                    </div>
-                    <div className="mt-2 divide-y divide-border/40 max-h-72 overflow-y-auto">
-                      {notifications.map((n) => (
-                        <Link
-                          key={n.id}
-                          href={n.link}
-                          onClick={() => setNotificationsOpen(false)}
-                          className={`block p-2.5 rounded-xl transition hover:bg-muted/80 ${
-                            n.unread ? 'bg-blue-50/60 dark:bg-sky-950/30' : ''
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-bold leading-tight text-foreground">
-                              {isAm ? n.title : n.titleEn}
-                            </p>
-                            <span className="text-[10px] text-muted-foreground shrink-0">{n.time}</span>
-                          </div>
-                          <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-                            {isAm ? n.desc : n.descEn}
-                          </p>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
+              <button
+                data-notifications-trigger
+                onClick={() => {
+                  setNotificationsOpen(!notificationsOpen)
+                  setProfileOpen(false)
+                }}
+                aria-label="Notifications"
+                className="relative flex size-9 items-center justify-center rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition-colors"
+              >
+                <Bell className="size-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
                 )}
-              </div>
+              </button>
 
               {/* Cart Button */}
               <Link
@@ -449,7 +452,7 @@ export function Header() {
                     )}
                   </div>
                   <span className="font-semibold text-sm text-[#0284c7] dark:text-sky-400 hover:underline">
-                    {student?.fullName || 'Mekonen Alemayehu'}
+                    {student?.fullName || (isAm ? 'ተማሪ' : 'Student')}
                   </span>
                 </button>
 
@@ -473,13 +476,25 @@ export function Header() {
                       </div>
                       <div className="overflow-hidden">
                         <p className="text-xs font-bold text-foreground truncate">
-                          {student?.fullName || 'Student'}
+                          {student?.fullName || (isAm ? 'ተማሪ' : 'Student')}
                         </p>
-                        <p className="text-[10px] text-muted-foreground truncate">
-                          {student?.studentId || ''}
-                        </p>
+                        {student?.studentId && (
+                          <p className="text-[10px] text-muted-foreground truncate">
+                            {student.studentId}
+                          </p>
+                        )}
                       </div>
                     </div>
+
+                    <Link
+                      href="/student/dashboard"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                    >
+                      <Compass className="size-4 text-slate-500 dark:text-slate-400" />
+                      <span>{isAm ? 'ዳሽቦርድ' : 'Dashboard'}</span>
+                    </Link>
+
                     <Link
                       href="/learn"
                       onClick={() => setProfileOpen(false)}
@@ -507,6 +522,24 @@ export function Header() {
                       <span>{isAm ? 'መለያ' : 'Account'}</span>
                     </Link>
 
+                    <Link
+                      href="/profile/purchase"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                    >
+                      <ShoppingBag className="size-4 text-slate-500 dark:text-slate-400" />
+                      <span>{isAm ? 'የግዢ ታሪክ' : 'Purchase History'}</span>
+                    </Link>
+
+                    <Link
+                      href="/profile/security"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                    >
+                      <ShieldCheck className="size-4 text-slate-500 dark:text-slate-400" />
+                      <span>{isAm ? 'ደህንነት' : 'Security'}</span>
+                    </Link>
+
                     <div className="my-1.5 h-px bg-border/60" />
 
                     <button
@@ -524,20 +557,33 @@ export function Header() {
               <ThemeToggle />
             </div>
           ) : (
-            /* ── PUBLIC SITE CONTROLS (Language + Theme + Log In + Register CTA) ── */
+            /* ── PUBLIC SITE CONTROLS (Language + Theme + Log In / Student Portal + Register CTA) ── */
             <div className="hidden items-center gap-2.5 lg:flex">
               <LanguageToggle />
               <ThemeToggle />
-              <Link href="/student/login">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl border-border/80 px-3.5 py-2 text-xs font-semibold hover:border-blue-500 hover:text-blue-600 dark:hover:text-sky-400 gap-1.5 transition"
-                >
-                  <User className="size-3.5 text-blue-600 dark:text-sky-400" />
-                  {isAm ? 'መግቢያ' : 'Log In'}
-                </Button>
-              </Link>
+              {student ? (
+                <Link href="/student/dashboard">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/30 px-3.5 py-2 text-xs font-bold text-blue-600 dark:text-sky-400 gap-1.5 transition hover:bg-blue-100 dark:hover:bg-blue-900/50 shadow-xs"
+                  >
+                    <GraduationCap className="size-3.5 text-blue-600 dark:text-sky-400" />
+                    {isAm ? 'የተማሪ ፖርታል' : 'Student Portal'}
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/student/login">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl border-border/80 px-3.5 py-2 text-xs font-semibold hover:border-blue-500 hover:text-blue-600 dark:hover:text-sky-400 gap-1.5 transition"
+                  >
+                    <User className="size-3.5 text-blue-600 dark:text-sky-400" />
+                    {isAm ? 'መግቢያ' : 'Log In'}
+                  </Button>
+                </Link>
+              )}
               <Link href="/register">
                 <Button
                   size="sm"
@@ -551,6 +597,25 @@ export function Header() {
 
           {/* ── Mobile Right Controls: Student Portal vs Public Site ── */}
           <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+            {showStudentControls && (
+              <button
+                data-notifications-trigger
+                onClick={() => {
+                  setNotificationsOpen(!notificationsOpen)
+                  setProfileOpen(false)
+                }}
+                aria-label="Notifications"
+                className="relative flex size-8 items-center justify-center rounded-lg text-sky-500 hover:bg-muted transition"
+              >
+                <Bell className="size-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-bold text-white animate-pulse">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             {isStudentPortal && (
               <Link
                 href="/cart"
@@ -569,7 +634,10 @@ export function Header() {
             <ThemeToggle size="sm" />
             <button
               className="rounded-xl p-2 transition hover:bg-muted text-foreground"
-              onClick={() => setOpen(!open)}
+              onClick={() => {
+                setOpen(!open)
+                setNotificationsOpen(false)
+              }}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
             >
@@ -578,10 +646,91 @@ export function Header() {
           </div>
         </div>
 
+        {/* ── UNIFIED NOTIFICATION POPOVER (Positioned for Desktop & Mobile) ── */}
+        {notificationsOpen && (
+          <div
+            data-notifications-menu
+            className="fixed inset-x-3 top-[66px] sm:inset-auto sm:right-6 sm:top-[66px] sm:w-[420px] rounded-2xl border border-border/80 bg-background/95 p-3.5 shadow-2xl backdrop-blur-xl animate-fade-in z-50 text-foreground"
+          >
+            <div className="flex items-center justify-between px-2 pb-2.5 pt-1 border-b border-border/60">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm">
+                  {isAm ? 'ማስታወቂያዎች' : 'Notifications'}
+                </span>
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                    {unreadCount} {isAm ? 'አዲስ' : 'new'}
+                  </span>
+                )}
+              </div>
+              {unreadCount > 0 && (
+                <button
+                  onClick={markAllRead}
+                  className="text-[11px] font-semibold text-blue-600 dark:text-sky-400 hover:underline flex items-center gap-1 transition"
+                >
+                  <CheckCheck className="size-3" />
+                  {isAm ? 'ሁሉንም አንብብ' : 'Mark all read'}
+                </button>
+              )}
+            </div>
+            <div className="mt-2 divide-y divide-border/40 max-h-80 overflow-y-auto pr-1">
+              {notifications.length === 0 ? (
+                <div className="py-8 text-center text-xs text-muted-foreground">
+                  <Bell className="size-7 mx-auto mb-2 opacity-30" />
+                  {isAm ? 'ምንም አዲስ ማስታወቂያ የለም' : 'No new notifications right now.'}
+                </div>
+              ) : (
+                notifications.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.link}
+                    onClick={() => {
+                      markNotificationRead(n.id)
+                      setNotificationsOpen(false)
+                    }}
+                    className={`group flex items-start gap-3 p-3 rounded-xl transition hover:bg-muted/80 my-1 ${
+                      n.unread
+                        ? 'bg-blue-50/80 dark:bg-sky-950/40 border border-blue-200/50 dark:border-sky-800/40'
+                        : 'opacity-85'
+                    }`}
+                  >
+                    <div className="mt-0.5 size-7 rounded-lg bg-background border flex items-center justify-center shrink-0 shadow-2xs">
+                      {getNotificationIcon(n.type)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-1.5">
+                        <p className="text-xs font-bold leading-snug text-foreground">
+                          {isAm ? n.title : n.titleEn}
+                        </p>
+                        <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
+                          {n.time}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed line-clamp-2">
+                        {isAm ? n.desc : n.descEn}
+                      </p>
+                    </div>
+                    {n.unread && (
+                      <button
+                        type="button"
+                        onClick={(e) => markNotificationRead(n.id, e)}
+                        title={isAm ? 'እንደተነበበ ምልክት አድርግ' : 'Mark as read'}
+                        className="size-5 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground shrink-0"
+                      >
+                        <span className="size-2 rounded-full bg-blue-600" />
+                      </button>
+                    )}
+                  </Link>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
         {/* ── Mobile Menu Dropdown ── */}
         {open && (
           <div className="border-t bg-background/95 px-5 pb-6 backdrop-blur-lg lg:hidden animate-fade-in-up">
-            {isStudentPortal ? (
+            {showStudentControls ? (
               <>
                 {/* Student quick profile in mobile menu */}
                 <div className="my-3 flex items-center justify-between p-3 rounded-2xl bg-sky-50/60 dark:bg-sky-950/40 border border-sky-200/50 dark:border-sky-800/50">
@@ -598,11 +747,13 @@ export function Header() {
                       )}
                     </div>
                     <div>
-                      <p className="font-bold text-xs text-foreground">{student?.fullName || 'Mekonen Alemayehu'}</p>
-                      <p className="text-[10px] text-muted-foreground">{student?.studentId || 'STU-26-8921'}</p>
+                      <p className="font-bold text-xs text-foreground">{student?.fullName || (isAm ? 'ተማሪ' : 'Student')}</p>
+                      {student?.studentId && (
+                        <p className="text-[10px] text-muted-foreground">{student.studentId}</p>
+                      )}
                     </div>
                   </div>
-                  <Link href="/profile/dashboard" onClick={() => setOpen(false)}>
+                  <Link href="/student/dashboard" onClick={() => setOpen(false)}>
                     <span className="text-xs font-semibold text-blue-600 dark:text-sky-400">
                       {isAm ? 'ዳሽቦርድ' : 'Dashboard'}
                     </span>
@@ -611,6 +762,24 @@ export function Header() {
 
                 {/* Student Portal Mobile Navigation */}
                 <nav className="flex flex-col gap-1 pt-1" aria-label="Student Mobile navigation">
+                  <button
+                    onClick={() => {
+                      setNotificationsOpen(true)
+                      setOpen(false)
+                    }}
+                    className="flex items-center justify-between w-full rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground hover:bg-muted text-left transition"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Bell className="size-4 text-sky-500" />
+                      <span>{isAm ? 'ማስታወቂያዎች' : 'Notifications'}</span>
+                    </div>
+                    {unreadCount > 0 && (
+                      <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
+                        {unreadCount} {isAm ? 'አዲስ' : 'new'}
+                      </span>
+                    )}
+                  </button>
+
                   <Link
                     href="/profile/dashboard"
                     onClick={() => setOpen(false)}
@@ -672,7 +841,7 @@ export function Header() {
                 </nav>
               </>
             ) : (
-              <nav className="flex flex-col gap-1 pt-3" aria-label="Mobile navigation">
+              <nav className="flex flex-col gap-1.5 pt-3" aria-label="Mobile navigation">
                 {navItems.map((item) => {
                   const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
                   const label = isAm ? item.labelAm : item.labelEn
@@ -681,10 +850,10 @@ export function Header() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className={`rounded-xl px-3.5 py-3 text-sm font-medium transition ${
+                      className={`flex items-center rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 ${
                         active
-                          ? 'bg-blue-500/10 text-blue-600 dark:text-sky-400 font-bold'
-                          : 'text-foreground hover:bg-muted'
+                          ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                          : 'text-foreground hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600'
                       }`}
                     >
                       {label}
@@ -692,12 +861,21 @@ export function Header() {
                   )
                 })}
                 <div className="mt-4 pt-3 border-t flex flex-col gap-2">
-                  <Link href="/student/login" onClick={() => setOpen(false)}>
-                    <Button variant="outline" className="w-full rounded-xl justify-center gap-2 border-blue-500/30 text-blue-600 dark:text-sky-400">
-                      <User className="size-4" />
-                      {isAm ? 'መግቢያ (Log In)' : 'Log In'}
-                    </Button>
-                  </Link>
+                  {student ? (
+                    <Link href="/student/dashboard" onClick={() => setOpen(false)}>
+                      <Button variant="outline" className="w-full rounded-xl justify-center gap-2 border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/30 text-blue-600 dark:text-sky-400 font-bold">
+                        <GraduationCap className="size-4" />
+                        {isAm ? 'የተማሪ ፖርታል (Student Portal)' : 'Student Portal'}
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link href="/student/login" onClick={() => setOpen(false)}>
+                      <Button variant="outline" className="w-full rounded-xl justify-center gap-2 border-blue-500/30 text-blue-600 dark:text-sky-400">
+                        <User className="size-4" />
+                        {isAm ? 'መግቢያ (Log In)' : 'Log In'}
+                      </Button>
+                    </Link>
+                  )}
                   <Link href="/register" onClick={() => setOpen(false)}>
                     <Button className="w-full rounded-xl justify-center bg-blue-600 text-white hover:bg-blue-700">
                       {t('registerNow')} <ArrowRight data-icon="inline-end" />
@@ -722,14 +900,14 @@ export function Footer() {
         <div className="sm:col-span-2">
           <div className="mb-5 flex items-center gap-3">
             <img
-              src="/images/helloschool.jpg"
-              alt="ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center)"
-              className="h-11 sm:h-12 w-auto rounded-lg object-contain bg-white p-1 shadow-sm"
+              src="/images/helloschool.jpg?v=2"
+              alt="ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training)"
+              className="size-11 sm:size-12 rounded-full object-cover shadow-sm"
             />
             <div className="flex flex-col">
-              <span className="font-bold text-white text-base leading-tight">ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል</span>
+              <span className="font-bold text-white text-base leading-tight">ሄሎ ቴክኖሎጂ ማሰልጠኛ</span>
               <span className="text-xs text-blue-200">
-                {language === 'am' ? 'ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል · ባሕር ዳር' : 'Hello Technology Training Center'}
+                {language === 'am' ? 'ሄሎ ቴክኖሎጂ ማሰልጠኛ · ባሕር ዳር' : 'Hello Technology Training'}
               </span>
             </div>
           </div>
@@ -781,10 +959,13 @@ export function Footer() {
           </h3>
           <div className="flex flex-col gap-3 text-sm text-blue-100">
             <Link href="/#courses" className="hover:text-white transition-colors">
-              {language === 'am' ? 'ስልጠናዎቻችን (ምን መማር ይችላሉ)' : 'Courses (What You Can Learn)'}
+              {language === 'am' ? 'ስልጠናዎቻችን' : 'Our Courses'}
             </Link>
             <Link href="/library" className="hover:text-white transition-colors">
               {language === 'am' ? 'ኦንላይን ኮርሶች' : 'Online Courses'}
+            </Link>
+            <Link href="/books" className="hover:text-white transition-colors">
+              {language === 'am' ? 'መጻሕፍትና ማኑዋሎች' : 'Books & Manuals'}
             </Link>
             <Link href="/about" className="hover:text-white transition-colors">
               {language === 'am' ? 'ስለ እኛ' : 'About Us'}
@@ -825,7 +1006,7 @@ export function Footer() {
         <div className="container mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-5 text-xs text-blue-200 lg:flex-row lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
             <span>
-              © {new Date().getFullYear()} ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center). {language === 'am' ? 'መብቱ በህግ የተጠበቀ ነው።' : 'All rights reserved.'}
+              © {new Date().getFullYear()} ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training). {language === 'am' ? 'መብቱ በህግ የተጠበቀ ነው።' : 'All rights reserved.'}
             </span>
             <span className="hidden sm:inline text-blue-400">·</span>
             <span>
@@ -852,11 +1033,11 @@ export function Footer() {
               {language === 'am' ? 'ያበለጸገው፡' : 'Built by'}
             </span>
             <a
-              href="https://enqopa.com"
+              href="https://enqopatechnologies.com"
               target="_blank"
               rel="noopener noreferrer"
-              title="Enqopa Technologies PLC — enqopa.com"
-              aria-label="Enqopa Technologies PLC (enqopa.com)"
+              title="Enqopa Technologies PLC — enqopatechnologies.com"
+              aria-label="Enqopa Technologies PLC (enqopatechnologies.com)"
               className="group inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-white/95 px-3 py-1 shadow-sm transition-all duration-300 hover:border-amber-400 hover:bg-white hover:scale-[1.03] hover:shadow-md hover:shadow-amber-500/20"
             >
               <img
@@ -865,7 +1046,7 @@ export function Footer() {
                 className="h-4 sm:h-4.5 w-auto object-contain"
               />
               <span className="text-[11px] font-semibold text-slate-700 transition-colors group-hover:text-amber-700">
-                enqopa.com
+                enqopatechnologies.com
               </span>
             </a>
           </div>
@@ -907,30 +1088,6 @@ export function PageIntro({
         </p>
       </div>
     </section>
-  )
-}
-
-export function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  align = 'center',
-}: {
-  eyebrow: string
-  title: string
-  description?: string
-  align?: 'left' | 'center'
-}) {
-  return (
-    <div className={cn('mb-10', align === 'center' ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl')}>
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
-      <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
-      {description && (
-        <p className={cn('mt-4 text-base leading-7 text-muted-foreground', align === 'center' && 'mx-auto max-w-2xl')}>
-          {description}
-        </p>
-      )}
-    </div>
   )
 }
 
@@ -1268,52 +1425,6 @@ export function SearchField({
     </div>
   )
 }
-
-export function CTASection() {
-  const { language } = useLanguage()
-  const isAm = language === 'am'
-
-  return (
-    <section className="px-5 py-20 lg:px-8">
-      <div className="container relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-blue-400/30 bg-[#0d2a75] bg-gradient-to-br from-[#0c2f86] via-[#1048ca] to-[#155DFC] px-8 py-12 text-white shadow-2xl md:px-14 md:py-16">
-        <div className="absolute -right-20 -top-20 size-72 rounded-full bg-white/15 blur-3xl pointer-events-none" />
-        <div className="absolute -left-20 -bottom-20 size-72 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
-        <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-              <CircuitBoard className="size-3.5" />
-              {isAm ? 'ቀጣዩ የሙያ እርምጃዎ' : 'Your Next Career Step'}
-            </span>
-            <h2 className="mt-2 max-w-xl text-3xl font-extrabold tracking-tight text-white md:text-4xl">
-              {isAm ? 'ተግባራዊ የጥገና ክህሎትን ለማዳበር ዝግጁ ኖት?' : 'Ready to build practical repair skills?'}
-            </h2>
-            <p className="mt-4 max-w-lg leading-7 text-blue-100">
-              {isAm
-                ? 'ስልጠናዎቻችንን ያስሱ ወይም ጥያቄዎን ይላኩልን። ለእርስዎ ግብ የሚስማማውን የቴክኒክ ስልጠና መንገድ እንዲመርጡ እናግዝዎታለን።'
-                : 'Explore our courses or send an inquiry. We will help you find the right technical training path for your goals.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/#courses">
-              <Button className="rounded-xl bg-white px-6 font-bold text-[#155DFC] transition-all duration-300 hover:bg-blue-50 hover:shadow-xl hover:scale-[1.02]">
-                {isAm ? 'ስልጠናዎችን ይመልከቱ' : 'Explore courses'} <ArrowRight data-icon="inline-end" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
-                variant="outline"
-                className="rounded-xl border-white/50 bg-white/10 px-6 font-semibold text-white transition-all duration-300 hover:border-white hover:bg-white/20 hover:text-white"
-              >
-                {isAm ? 'ያግኙን' : 'Contact us'}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 
 export { ChevronRight, ChevronDown, Clock3, Play, Phone, Mail, MapPin }
 

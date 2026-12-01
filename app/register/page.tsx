@@ -13,7 +13,7 @@ function RegisterContent() {
   
   const defaultRedirect = courseParam
     ? `/cart?course=${encodeURIComponent(courseParam)}`
-    : '/library'
+    : '/student/dashboard'
   const redirectUrl = redirectParam || defaultRedirect
   const initialUsername = searchParams.get('username') || ''
 
@@ -41,7 +41,6 @@ function RegisterContent() {
     try {
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: fullName.trim(),
@@ -53,18 +52,13 @@ function RegisterContent() {
       const data = await res.json()
       if (!res.ok) {
         if (data.alreadyExists) {
-          router.push(`/student/login?redirect=${encodeURIComponent(redirectUrl)}&identifier=${encodeURIComponent(identifier)}&existing=1`)
+          router.push(`/student/login?redirect=${encodeURIComponent(redirectUrl)}&identifier=${encodeURIComponent(identifier)}`)
           return
         }
         throw new Error(data.error || 'Failed to create student account')
       }
 
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('hellotvet_pending_redirect')
-        window.location.assign(redirectUrl)
-      } else {
-        router.push(redirectUrl)
-      }
+      router.push(redirectUrl)
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.')
     } finally {
@@ -77,11 +71,11 @@ function RegisterContent() {
       {/* Top Centered Circular Logo */}
       <div className="flex justify-center mb-6">
         <Link href="/" className="inline-block group transition-transform hover:scale-105">
-          <div className="size-16 rounded-full bg-white dark:bg-card shadow-sm border border-slate-200/90 dark:border-slate-800 flex items-center justify-center p-2.5 overflow-hidden ring-4 ring-sky-500/10">
+          <div className="size-16 rounded-full bg-white dark:bg-card shadow-sm border border-slate-200/90 dark:border-slate-800 flex items-center justify-center overflow-hidden ring-4 ring-sky-500/10">
             <img
-              src="/images/helloschool.jpg"
-              alt="Hello Technology Academy"
-              className="h-full w-full object-contain"
+              src="/images/helloschool.jpg?v=2"
+              alt="Hello Technology Training"
+              className="h-full w-full object-cover"
             />
           </div>
         </Link>

@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import {
   X,
   ShoppingBag,
@@ -15,7 +14,6 @@ import {
   ArrowRight,
   AlertCircle,
   Smartphone,
-  Building2,
   CheckCircle2,
   Clock,
   UserCheck,
@@ -77,8 +75,6 @@ export function DigitalPurchaseModal({
   isOpen: boolean
   onClose: () => void
 }) {
-  const router = useRouter()
-
   // Form State
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>('telebirr')
   const [transactionRef, setTransactionRef] = useState('')
@@ -89,7 +85,6 @@ export function DigitalPurchaseModal({
 
   // Student auth state
   const [currentStudent, setCurrentStudent] = useState<any>(null)
-  const [loadingStudent, setLoadingStudent] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -113,7 +108,6 @@ export function DigitalPurchaseModal({
 
     let isMounted = true
     async function checkAuth() {
-      setLoadingStudent(true)
       try {
         const res = await fetch('/api/student/me')
         if (res.ok) {
@@ -126,7 +120,6 @@ export function DigitalPurchaseModal({
           }
         }
       } catch {}
-      if (isMounted) setLoadingStudent(false)
     }
 
     checkAuth()
@@ -578,7 +571,7 @@ export function DigitalPurchaseModal({
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-3">
                 <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>
-                  This resource is a <strong>Free Gift</strong> provided by Hello Technology Training Center. No payment or transaction code is required. Click below to unlock immediate access on your student dashboard.
+                  This resource is a <strong>Free Gift</strong> provided by Hello Technology Training. No payment or transaction code is required. Click below to unlock immediate access on your student dashboard.
                 </span>
               </div>
             )}

@@ -4,25 +4,25 @@ import React, { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Bell,
   CreditCard,
   Clock,
   Info,
   Trash2,
-  Lock,
   ArrowRight,
   CheckCircle2,
   Loader2,
   Tag,
   Phone,
-  Sparkles,
   ShoppingBag,
   ArrowLeft,
   User,
+  AlertTriangle,
+  XCircle,
+  RefreshCw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Header, Footer } from '@/components/site'
 import { useLanguage } from '@/components/language-provider'
-import { LanguageToggle } from '@/components/language-toggle'
 import type { PublicLibraryItem } from '@/lib/content'
 
 interface CartPageClientProps {
@@ -58,6 +58,79 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
   // Chapa Hosted Checkout Redirect State
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
+
+  // Payment Feedback (Success, Failed/Low Balance, Pending) from return_url
+  const paymentStatus = searchParams.get('payment') // 'failed' | 'pending' | 'success'
+  const failureReason = searchParams.get('reason') // 'insufficient_balance' | 'cancelled' | 'timeout' | 'bank_error' | 'failed'
+  const paymentMessage = searchParams.get('message')
+  const txRefParam = searchParams.get('tx_ref')
+
+  const [paymentNotice, setPaymentNotice] = useState<{
+    status: 'failed' | 'pending' | 'success'
+    reason?: string
+    message?: string
+    txRef?: string
+  } | null>(() => {
+    if (paymentStatus === 'failed' || paymentStatus === 'pending' || paymentStatus === 'success') {
+      return {
+        status: paymentStatus,
+        reason: failureReason || undefined,
+        message: paymentMessage || undefined,
+        txRef: txRefParam || undefined,
+      }
+    }
+    return null
+  })
+  const [verifyingPending, setVerifyingPending] = useState(false)
+
+  const handleCheckPendingStatus = async () => {
+    if (!paymentNotice?.txRef) return
+    setVerifyingPending(true)
+    try {
+      const res = await fetch('/api/chapa/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tx_ref: paymentNotice.txRef,
+          resourceId: cartResource?.id,
+        }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('notifications-updated'))
+        }
+        router.push(
+          `/student/dashboard?payment=success&enrolled=${encodeURIComponent(cartResource?.id || '')}&tx_ref=${encodeURIComponent(paymentNotice.txRef)}`
+        )
+      } else if (data.pending) {
+        setPaymentNotice({
+          status: 'pending',
+          reason: 'pending',
+          message: isAm
+            ? 'ክፍያው አሁንም በመጠባበቅ ላይ ነው። እባክዎ በስልክዎ ላይ ሚስጥር ቁጥርዎን ያስገቡ።'
+            : 'Payment is still awaiting mobile PIN authorization. Please approve on your phone and try again.',
+          txRef: paymentNotice.txRef,
+        })
+      } else {
+        setPaymentNotice({
+          status: 'failed',
+          reason: data.reason || 'failed',
+          message: data.error || (isAm ? 'ክፍያው አልተሳካም። እባክዎ እንደገና ይሞክሩ።' : 'Payment was not completed. Please try again.'),
+          txRef: paymentNotice.txRef,
+        })
+      }
+    } catch {
+      setPaymentNotice({
+        status: 'failed',
+        reason: 'failed',
+        message: isAm ? 'የክፍያ ማረጋገጫ ስህተት አጋጥሟል።' : 'Could not check payment status. Please try again.',
+        txRef: paymentNotice.txRef,
+      })
+    } finally {
+      setVerifyingPending(false)
+    }
+  }
 
   // Direct checkout handler (free enrollment or redirect to Chapa hosted checkout)
   const handlePayNow = async () => {
@@ -112,6 +185,7 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
             } catch {}
             localStorage.removeItem('hellotvet_cart_course')
             localStorage.removeItem('hellotvet_pending_redirect')
+            window.dispatchEvent(new Event('notifications-updated'))
           }
           router.push(`/student/dashboard?enrolled=${cartResource.id}`)
           return
@@ -133,12 +207,9 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
         body: JSON.stringify({
           resourceId: cartResource.id,
           amount: finalPrice,
-          phone: student?.phone || '0934551781',
-          email:
-            student?.personalEmail ||
-            student?.institutionalEmail ||
-            'mekonenalemayehu95@gmail.com',
-          fullName: student?.fullName || 'Mekonen Alemayehu',
+          phone: student?.phone || '',
+          email: student?.personalEmail || student?.institutionalEmail || '',
+          fullName: student?.fullName || '',
         }),
       })
 
@@ -158,7 +229,7 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
   // Fetch Student & Check Auth
   useEffect(() => {
     let isMounted = true
-    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
+    fetch('/api/student/me')
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return
@@ -187,6 +258,7 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
       const found = initialResources.find((r) => r.id === selectedId)
       if (found) {
         setCartResource(found)
+        setIsRemoved(false)
         if (typeof window !== 'undefined') {
           localStorage.setItem('hellotvet_cart_course', found.id)
         }
@@ -194,10 +266,8 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
       }
     }
 
-    // Default to first resource if available
-    if (initialResources.length > 0) {
-      setCartResource(initialResources[0])
-    }
+    // If no course explicitly selected or in storage, cart is empty
+    setCartResource(null)
   }, [courseParam, initialResources])
 
   // Live countdown timer ticking down
@@ -239,6 +309,19 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
     }
   }
 
+  const handleRemove = () => {
+    setIsRemoved(true)
+    setCartResource(null)
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('hellotvet_cart_course')
+      localStorage.removeItem('hellotvet_cart')
+      localStorage.removeItem('hellotvet_pending_redirect')
+      window.dispatchEvent(new Event('cart-updated'))
+      window.dispatchEvent(new Event('storage'))
+    }
+    router.replace('/cart')
+  }
+
   const basePrice = cartResource?.priceETB || 0
   const finalPrice = Math.max(0, basePrice - discountAmount)
 
@@ -247,11 +330,9 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
     (cartResource?.pages && cartResource?.pages.toLowerCase().includes('hour'))
 
   // Metadata strings
-  let durationOrPages = cartResource?.pages || (isVideo ? '6:00' : '250 Pages')
   let activityCount = isVideo ? '47 Activities' : '18 Chapters'
   if (cartResource?.pages && cartResource.pages.includes('·')) {
     const parts = cartResource.pages.split('·')
-    durationOrPages = parts[0].trim()
     activityCount = parts[1].trim()
   }
 
@@ -271,84 +352,216 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-foreground flex flex-col justify-between">
-      {/* ──── TOP HEADER ──── */}
-      <header className="w-full bg-white dark:bg-card border-b border-border/70 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="size-10 rounded-full bg-white dark:bg-card shadow-sm border border-border/80 flex items-center justify-center p-1.5 overflow-hidden">
-              <img
-                src="/images/helloschool.jpg"
-                alt="Hello Technology Academy"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-sky-600 dark:text-sky-400 text-base leading-tight">
-                Hello Technology
-              </span>
-              <span className="text-xs font-semibold text-foreground/80 leading-tight">
-                Academy
-              </span>
-            </div>
-          </Link>
-
-          {/* User Info & Controls */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Bell notification */}
-            <button
-              type="button"
-              className="p-2 rounded-full text-sky-600 dark:text-sky-400 hover:bg-muted transition"
-              aria-label="Notifications"
-            >
-              <Bell className="size-5" />
-            </button>
-
-            {/* User Profile Avatar with Name */}
-            <Link
-              href="/student/dashboard"
-              className="flex items-center gap-2 rounded-full py-1 px-2 hover:bg-muted transition"
-            >
-              <div className="size-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-muted-foreground border border-border">
-                <User className="size-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-bold text-sky-600 dark:text-sky-400 max-w-[140px] truncate">
-                {student?.fullName || 'Student'}
-              </span>
-            </Link>
-
-            {/* Language Switcher */}
-            <div className="scale-90 origin-right">
-              <LanguageToggle size="sm" />
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* ──── MAIN CART CONTENT (EXACT 2-COLUMN LAYOUT) ──── */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        {/* ── PAYMENT STATUS FEEDBACK BANNER ── */}
+        {paymentNotice && (
+          <div className="mb-8 animate-in fade-in slide-in-from-top-3 duration-300">
+            {paymentNotice.status === 'failed' && (
+              <div
+                className={`rounded-2xl border p-5 sm:p-6 shadow-sm transition-all duration-300 ${
+                  paymentNotice.reason === 'insufficient_balance'
+                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-950 dark:text-rose-100'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`size-11 rounded-full flex items-center justify-center shrink-0 ${
+                        paymentNotice.reason === 'insufficient_balance'
+                          ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                          : 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {paymentNotice.reason === 'insufficient_balance' ? (
+                        <AlertTriangle className="size-6" />
+                      ) : (
+                        <XCircle className="size-6" />
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-extrabold text-base sm:text-lg">
+                          {paymentNotice.reason === 'insufficient_balance'
+                            ? (isAm ? 'ክፍያው አልተጠናቀቀም፦ በቂ ሂሳብ የለም' : 'Payment Incomplete: Insufficient Balance')
+                            : paymentNotice.reason === 'cancelled'
+                            ? (isAm ? 'ክፍያው ተሰርዟል (Cancelled)' : 'Payment Cancelled or Declined')
+                            : paymentNotice.reason === 'timeout'
+                            ? (isAm ? 'የክፍያ ማረጋገጫ ጊዜው አልፏል' : 'Authorization Request Timed Out')
+                            : (isAm ? 'ክፍያው አልተሳካም (Payment Unsuccessful)' : 'Payment Unsuccessful')}
+                        </h3>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                            paymentNotice.reason === 'insufficient_balance'
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                              : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                          }`}
+                        >
+                          {paymentNotice.reason === 'insufficient_balance' ? 'Low Balance' : (paymentNotice.reason || 'Failed')}
+                        </span>
+                      </div>
+
+                      <p className="text-xs sm:text-sm opacity-90 leading-relaxed max-w-2xl">
+                        {paymentNotice.reason === 'insufficient_balance'
+                          ? (isAm
+                            ? `በቴሌብር ወይም በባንክ ሂሳብዎ ላይ ይህንን ${cartResource?.priceETB || ''} ብር ክፍያ ለማጠናቀቅ በቂ ገንዘብ የለም። እባክዎ ሂሳብዎን ሞልተው ወይም ሌላ የክፍያ አማራጭ ተጠቅመው ከታች ያለውን "አሁን ይክፈሉ" በመጫን እንደገና ይሞክሩ።`
+                            : `Your Telebirr or bank account does not have sufficient balance to complete this transaction (${cartResource?.priceETB || ''} ETB). Please deposit or top up funds to your mobile wallet, then click "Pay Now" below to retry.`)
+                          : paymentNotice.reason === 'cancelled'
+                          ? (isAm
+                            ? 'የክፍያ ማረጋገጫ ጥያቄው በስልክዎ ላይ ተሰርዟል ወይም ውድቅ ተደርጓል። ምንም አይነት ገንዘብ አልተቆረጠም። ዝግጁ ሲሆኑ ከታች ያለውን "አሁን ይክፈሉ" በመጫን እንደገና መሞከር ይችላሉ።'
+                            : 'The payment prompt was cancelled or declined on your mobile device. No amount has been deducted. You can click "Pay Now" to retry anytime.')
+                          : paymentNotice.reason === 'timeout'
+                          ? (isAm
+                            ? 'ወደ ስልክዎ የተላከው የክፍያ ማረጋገጫ ጥያቄ በወቅቱ ሚስጥር ቁጥር (PIN) ባለማስገባትዎ ምክንያት ጊዜው አልፏል። እባክዎ እንደገና ለመሞከር "አሁን ይክፈሉ" የሚለውን ይጫኑ።'
+                            : 'The payment authorization request timed out before confirmation was received. Please click "Pay Now" to request a fresh prompt.')
+                          : (paymentNotice.message ||
+                            (isAm
+                              ? 'ክፍያውን ማጠናቀቅ አልተቻለም። እባክዎ እንደገና ይሞክሩ ወይም የክፍያ ዘዴዎን ይቀይሩ።'
+                              : 'The transaction could not be processed. Please click "Pay Now" to try again.'))}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setPaymentNotice(null)}
+                    className="shrink-0 rounded-lg p-1.5 opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5 transition"
+                    aria-label="Dismiss message"
+                  >
+                    <XCircle className="size-5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {paymentNotice.status === 'pending' && (
+              <div className="rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 sm:p-6 shadow-sm text-sky-950 dark:text-sky-100">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className="size-11 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                      <Clock className="size-6 animate-pulse" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-extrabold text-base sm:text-lg">
+                        {isAm ? 'ክፍያው በማረጋገጥ ላይ ነው (Awaiting Confirmation)' : 'Payment Awaiting Mobile Authorization'}
+                      </h3>
+                      <p className="text-xs sm:text-sm opacity-90 leading-relaxed max-w-2xl">
+                        {paymentNotice.message ||
+                          (isAm
+                            ? 'ክፍያዎ በስልክዎ ላይ ሚስጥር ቁጥር (PIN) እስኪያረጋግጡ ድረስ በመጠባበቅ ላይ ነው። በስልክዎ ላይ ካረጋገጡ በኋላ ኮርሱ ወዲያውኑ እንዲከፈት ከጎን ያለውን "ሁኔታውን አረጋግጥ" ይጫኑ።'
+                            : 'We sent an authorization request to your phone. If you already entered your PIN on your mobile device, click "Check Payment Status" to verify and activate your course.')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={handleCheckPendingStatus}
+                      disabled={verifyingPending}
+                      className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-sm px-4"
+                    >
+                      {verifyingPending ? (
+                        <>
+                          <Loader2 className="size-3.5 animate-spin mr-1.5" />
+                          {isAm ? 'በማረጋገጥ ላይ...' : 'Checking...'}
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="size-3.5 mr-1.5" />
+                          {isAm ? 'ሁኔታውን አረጋግጥ' : 'Check Payment Status'}
+                        </>
+                      )}
+                    </Button>
+                    <button
+                      onClick={() => setPaymentNotice(null)}
+                      className="rounded-lg p-1.5 opacity-60 hover:opacity-100 transition"
+                      aria-label="Dismiss message"
+                    >
+                      <XCircle className="size-5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {paymentNotice.status === 'success' && (
+              <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 sm:p-6 shadow-sm text-emerald-950 dark:text-emerald-100">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className="size-11 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="size-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-extrabold text-base sm:text-lg">
+                        {isAm ? '🎉 ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!' : '🎉 Payment Successful & Course Unlocked!'}
+                      </h3>
+                      <p className="text-xs sm:text-sm opacity-90 leading-relaxed max-w-2xl">
+                        {isAm
+                          ? 'እንኳን ደስ አለዎት! ክፍያዎ ተረጋግጦ ትምህርቱ በሙሉ መብት ተከፍቶልዎታል። አሁኑኑ ማየት መጀመር ይችላሉ።'
+                          : 'Congratulations! Your transaction has been verified and your course has been activated with 24/7 lifetime access.'}
+                        {paymentNotice.txRef && (
+                          <span className="block font-mono text-xs opacity-75 mt-1">
+                            Ref: {paymentNotice.txRef}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Link
+                      href="/student/dashboard"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 shadow-sm transition"
+                    >
+                      <User className="size-3.5" />
+                      {isAm ? 'ወደ ዳሽቦርድ ሂድ' : 'Go to Dashboard'}
+                    </Link>
+                    {cartResource && (
+                      <Link
+                        href={`/library/${cartResource.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/40 hover:bg-emerald-500/10 font-bold text-xs px-4 py-2 transition"
+                      >
+                        <ArrowRight className="size-3.5" />
+                        {isAm ? 'ትምህርቱን ጀምር' : 'Start Learning'}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {isRemoved || !cartResource ? (
           /* Empty Cart State */
-          <div className="max-w-xl mx-auto rounded-3xl border border-dashed border-border/80 bg-card p-12 text-center space-y-4 shadow-sm">
-            <div className="size-16 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+          <div className="max-w-xl mx-auto rounded-3xl border border-dashed border-border/80 bg-card p-10 sm:p-12 text-center space-y-4 shadow-sm my-8">
+            <div className="size-16 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto">
               <ShoppingBag className="size-8" />
             </div>
             <h2 className="text-xl font-bold text-foreground">
               {isAm ? 'የግዢ ጋሪዎ ባዶ ነው' : 'Your Cart is Empty'}
             </h2>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
               {isAm
-                ? 'ምንም የተመረጠ ኮርስ የለም። ከዲጂታል ቤተ-መጽሐፍቱ ኮርሶችን መርጠው መማር ይችላሉ።'
-                : 'You have no items in your checkout cart. Explore our practical video masterclasses and repair manuals.'}
+                ? 'ምንም የተመረጠ ኮርስ የለም። ወደ ተማሪ ፖርታልዎ መመለስ ወይም አዳዲስ ስልጠናዎችን መመልከት ይችላሉ።'
+                : 'You have no items in your cart. You can return to your student dashboard or browse courses.'}
             </p>
-            <div className="pt-2">
-              <Button
-                onClick={() => router.push('/library')}
-                className="rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs"
-              >
-                <ArrowLeft className="mr-2 size-3.5" />
-                {isAm ? 'ኮርሶችን ይመልከቱ' : 'Browse Courses & Books'}
-              </Button>
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/student/dashboard">
+                <Button className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm">
+                  <User className="size-3.5" />
+                  {isAm ? 'ወደ ተማሪ ፖርታል' : 'Go to Student Portal'}
+                </Button>
+              </Link>
+              <Link href="/courses">
+                <Button variant="outline" className="rounded-xl font-bold text-xs gap-1.5">
+                  <ArrowLeft className="size-3.5" />
+                  {isAm ? 'ስልጠናዎችን ይመልከቱ' : 'Browse Courses'}
+                </Button>
+              </Link>
             </div>
           </div>
         ) : (
@@ -402,7 +615,7 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
                   <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={() => setIsRemoved(true)}
+                      onClick={handleRemove}
                       className="text-xs font-semibold text-destructive hover:underline flex items-center gap-1 transition"
                     >
                       <Trash2 className="size-3.5" />
@@ -590,6 +803,8 @@ export function CartPageClient({ initialResources }: CartPageClientProps) {
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   )
 }

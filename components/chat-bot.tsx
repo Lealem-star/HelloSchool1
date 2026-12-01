@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Phone,
   ExternalLink,
-  ChevronDown,
   Loader2,
   Copy,
   Check,
@@ -80,7 +79,7 @@ export function ChatBot() {
           id: 'welcome-1',
           role: 'assistant',
           content:
-            'ሰላም! እንኳን ወደ **ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል** (Hello Technology Training Center) በደህና መጡ! 👋\n\nእኔ የእርስዎ ብልህ የትምህርት አማካሪ ነኝ። ስለ 100% የራስ-አገዝ (Self-Paced) ስልጠና ዓይነቶች፣ ኦንላይን ክፍያ፣ 24/7 የመማሪያ መዳረሻ እና ሰርተፍኬት አሰጣጥ በደስታ እመልስልዎታለሁ።\n\nHow can I help you today?',
+            'ሰላም! እንኳን ወደ **ሄሎ ቴክኖሎጂ ማሰልጠኛ** (Hello Technology Training) በደህና መጡ! 👋\n\nእኔ የእርስዎ ብልህ የትምህርት አማካሪ ነኝ። ስለ 100% የራስ-አገዝ (Self-Paced) ስልጠና ዓይነቶች፣ ኦንላይን ክፍያ፣ 24/7 የመማሪያ መዳረሻ እና ሰርተፍኬት አሰጣጥ በደስታ እመልስልዎታለሁ።\n\nHow can I help you today?',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ])

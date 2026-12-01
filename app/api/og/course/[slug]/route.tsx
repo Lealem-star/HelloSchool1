@@ -83,7 +83,7 @@ export async function GET(
                   color: '#dbeafe',
                 }}
               >
-                TRAINING CENTER · BAHIR DAR
+                TRAINING · BAHIR DAR
               </span>
             </div>
           </div>

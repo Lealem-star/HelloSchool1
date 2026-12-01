@@ -39,9 +39,9 @@ export async function generateMetadata({
     openGraph: {
       type: 'article',
       url: `/courses/${slug}`,
-      title: `${course.title} | Hello Technology Training Center`,
+      title: `${course.title} | Hello Technology Training`,
       description: course.description,
-      siteName: 'Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል)',
+      siteName: 'Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ)',
       images: [
         {
           url: ogImageUrl,
@@ -53,7 +53,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${course.title} | Hello Technology Training Center`,
+      title: `${course.title} | Hello Technology Training`,
       description: course.description,
       creator: '@helloschool_et',
       images: [ogImageUrl],

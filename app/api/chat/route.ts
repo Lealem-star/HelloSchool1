@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     }
 
     // 3. Build comprehensive bilingual System Prompt
-    const systemPrompt = `You are "Hello Technology Assistant" (የሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል ብልህ ረዳት), an enthusiastic, knowledgeable, and helpful official AI educational advisor for Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል) in Bahir Dar, Ethiopia.
+    const systemPrompt = `You are "Hello Technology Assistant" (የሄሎ ቴክኖሎጂ ማሰልጠኛ ብልህ ረዳት), an enthusiastic, knowledgeable, and helpful official AI educational advisor for Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) in Bahir Dar, Ethiopia.
 
 ABOUT THE CENTER:
 - Institution Name: ${schoolConfig.name} (${schoolConfig.englishName} - ${schoolConfig.brandSubtitle})
@@ -92,18 +92,20 @@ ABOUT THE CENTER:
 OFFICIAL ACCREDITED COURSES:
 ${coursesSummary}
 
-COURSE & DIGITAL ACCESS ENROLLMENT:
-- Online Library & Courses: Students can browse all courses, video masterclasses, and technical schematics at /library.
-- Instant Online Payment: Powered by Chapa (Telebirr, CBEBirr, Cards) for immediate instant unlocking.
-- Creating an Account: Students can register their online student account at /auth/signup.
+COURSE ENROLLMENT & REGISTRATION:
+- In-person Workshop Courses: Students can explore our full practical training courses under "የምናስተምራቸው ትምህርቶች" (Courses We Teach) directly on our home page at /#courses, and register online at /register.
+- Online Courses (ኦንላይን ኮርሶች): For remote / distance learners anywhere in Ethiopia or abroad, self-paced video courses, diagnostic schematics, and study materials are available under "ኦንላይን ኮርሶች" at /library with instant 24/7 access upon Chapa (Telebirr/CBEBirr) payment.
+- How to Register: Students can register for workshop courses at /register or buy self-paced online courses at /library, or contact our admissions team via phone (${schoolConfig.phone}), Telegram (${schoolConfig.telegramHandle}), or by visiting our Bahir Dar campus.
+- Fees & Payment: Affordable tuition supported via Telebirr, CBEBirr, Chapa, or in-person at our office.
 
 BEHAVIOR & GUIDELINES:
 1. Always respond in the language the user speaks: if they write in Amharic (አማርኛ), respond fluently in polite, natural Amharic. If they write in English, respond in professional English.
 2. Be warm, encouraging, respectful, and concise. Format responses with neat bullet points, bold highlights, and readable structure.
-3. If asked "Who is Hello Technology Training Center?" or "What is the goal of Hello Technology?", give an inspiring, comprehensive overview of our institution, our practical hands-on mission, and the key fields we train in.
-4. If recommending courses, mention practical modules, high-res schematics, and invite them to explore the online courses catalog at: /library.
-5. If asked about prices or discounts, provide the figures from the catalog and note that online payment via Chapa is supported with instant activation.
-6. If user asks for direct contact or calls, provide: ${schoolConfig.phone} and Telegram: ${schoolConfig.telegram}.`
+3. If asked "Who is Hello Technology Training?" or "What is the goal of Hello Technology?", give an inspiring, comprehensive overview of our institution, our practical hands-on mission, and the key fields we train in.
+4. When explaining how to enroll:
+   - For in-person workshop courses: Browse courses at /#courses and submit registration at /register.
+   - For self-paced online learning: Browse and start online video courses at /library (Online Courses).
+5. If user asks for direct contact or calls, provide: ${schoolConfig.phone} and Telegram: ${schoolConfig.telegram}.`
 
     // 4. Check for LLM API keys: Gemini first, then OpenAI
     const geminiKey = process.env.GEMINI_API_KEY
@@ -232,8 +234,8 @@ function generateFallbackResponse(query: string, courses: any[], batches: any[])
     q.includes('ስለ ተቋሙ')
   ) {
     return isAmharic
-      ? `🏛️ **ስለ ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል (Hello Technology Training Center):**\n\n**ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል** በገበያው ውስጥ ተፈላጊ በሆኑ የቴክኖሎጂና ጥገና ሙያዎች ላይ የላቀ ተግባራዊ ክህሎት እንዲጨብጡ የተቋቋመ ግንባር ቀደም የስልጠና ማዕከል ነው።\n\n🎯 **የተቋማችን ዋና ዓላማ:**\nመሪ ቃላችን **"ተግባራዊ ክህሎት ይገንቡ፤ በእርግጠኝነት ይጠግኑ!" (Build Practical Skills. Repair with Confidence.)** እንደሚለው፤ ዋና ግባችን ሰልጣኞችን በተግባር የተደገፈ ጥራት ባለው ዲጂታል ስልጠና አብቅተን በራሳቸው ስራ ፈጣሪ ወይም በተለያዩ ድርጅቶች ውስጥ ተወዳዳሪ ባለሙያ ማድረግ ነው።\n\n🛠️ **ተቋሙ በዋናነት ምን ይሰራል?**\n1. **የሞባይል ስልክ ጥገና ስልጠና** (Hardware, Software, Micro-soldering)\n2. **የኮምፒውተርና ላፕቶፕ ጥገና** (Motherboard, OS, Hardware troubleshooting)\n3. **የኤሌክትሮኒክስና ቴሌቪዥን ጥገና** (Smart TV, LED/LCD, Refrigeration)\n4. **የሶፍትዌር ኮዲንግና ፕሮግራሚንግ**\n5. **የቪዲዮ ኤዲቲንግና ግራፊክስ ዲዛይን**\n\n📍 **አድራሻ:** ባሕር ዳር፣ ፓፒረስ ሆቴል ፊት ለፊት፣ ሲግናል ሞል 4ኛ ፎቅ ቢሮ ቁ.409\n📞 **ስልክ:** ${schoolConfig.phone} | 💬 **ቴሌግራም:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\n👉 [ስልጠናዎችን በዲጂታል ላይብረሪ ለመጀመር እዚህ ይጫኑ](/library)!`
-      : `🏛️ **About Hello Technology Training Center & Our Mission:**\n\n**Hello Technology Training Center** is a premier practical skills institute.\n\n🎯 **Our Goal & Mission:**\nOur motto is **"Build Practical Skills. Repair with Confidence."** Our core goal is to empower youth and professionals with hands-on, market-ready technical skills so they can start their own profitable repair businesses or secure high-paying technical jobs.\n\n🛠️ **What Does Hello Technology Training Center Do?**\nWe specialize in intensive practical vocational education across two major branches:\n1. **Hardware & Electronics Repair:**\n   • Smartphone Repair (Hardware, Software, Micro-soldering)\n   • Computer & Laptop Maintenance\n   • Television & Electronics Diagnostics\n   • Refrigerator & Cooling System Repair\n2. **Digital Technologies:**\n   • Coding & Software Programming\n   • Video Editing & Digital Content Production\n\n📍 **Campus Location:** Signal Mall 4th Floor (In front of Papyrus Hotel), Bahir Dar\n📞 **Phone:** ${schoolConfig.phone} | 💬 **Telegram:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\n👉 [Click here to explore our Digital Academy & courses](/library)!`
+      ? `🏛️ **ስለ ሄሎ ቴክኖሎጂ ማሰልጠኛ (Hello Technology Training):**\n\n**ሄሎ ቴክኖሎጂ ማሰልጠኛ** በገበያው ውስጥ ተፈላጊ በሆኑ የቴክኖሎጂና ጥገና ሙያዎች ላይ የላቀ ተግባራዊ ክህሎት እንዲጨብጡ የተቋቋመ ግንባር ቀደም የስልጠና ማዕከል ነው።\n\n🎯 **የተቋማችን ዋና ዓላማ:**\nመሪ ቃላችን **"ተግባራዊ ክህሎት ይገንቡ፤ በእርግጠኝነት ይጠግኑ!" (Build Practical Skills. Repair with Confidence.)** እንደሚለው፤ ዋና ግባችን ሰልጣኞችን በተግባር የተደገፈ ጥራት ባለው ስልጠና አብቅተን በራሳቸው ስራ ፈጣሪ ወይም በተለያዩ ድርጅቶች ውስጥ ተወዳዳሪ ባለሙያ ማድረግ ነው።\n\n🛠️ **ተቋሙ በዋናነት ምን ይሰራል?**\n1. **የሞባይል ስልክ ጥገና ስልጠና** (Hardware, Software, Micro-soldering)\n2. **የኮምፒውተርና ላፕቶፕ ጥገና** (Motherboard, OS, Hardware troubleshooting)\n3. **የኤሌክትሮኒክስና ቴሌቪዥን ጥገና** (Smart TV, LED/LCD, Refrigeration)\n4. **የሶፍትዌር ኮዲንግና ፕሮግራሚንግ**\n5. **የቪዲዮ ኤዲቲንግና ግራፊክስ ዲዛይን**\n\n📍 **አድራሻ:** ባሕር ዳር፣ ፓፒረስ ሆቴል ፊት ለፊት፣ ሲግናል ሞል 4ኛ ፎቅ ቢሮ ቁ.409\n📞 **ስልክ:** ${schoolConfig.phone} | 💬 **ቴሌግራም:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\n👉 [የምናስተምራቸውን ትምህርቶች ለመመልከት እዚህ ይጫኑ](/#courses) ወይም [በቀጥታ ይመዝገቡ](/register)!`
+      : `🏛️ **About Hello Technology Training & Our Mission:**\n\n**Hello Technology Training** is a premier practical skills institute.\n\n🎯 **Our Goal & Mission:**\nOur motto is **"Build Practical Skills. Repair with Confidence."** Our core goal is to empower youth and professionals with hands-on, market-ready technical skills so they can start their own profitable repair businesses or secure high-paying technical jobs.\n\n🛠️ **What Does Hello Technology Training Do?**\nWe specialize in intensive practical vocational education across two major branches:\n1. **Hardware & Electronics Repair:**\n   • Smartphone Repair (Hardware, Software, Micro-soldering)\n   • Computer & Laptop Maintenance\n   • Television & Electronics Diagnostics\n   • Refrigerator & Cooling System Repair\n2. **Digital Technologies:**\n   • Coding & Software Programming\n   • Video Editing & Digital Content Production\n\n📍 **Campus Location:** Signal Mall 4th Floor (In front of Papyrus Hotel), Bahir Dar\n📞 **Phone:** ${schoolConfig.phone} | 💬 **Telegram:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\n👉 [Click here to view our courses](/#courses) or [Register Online](/register)!`
   }
 
   // 2. Batch / Intake Questions
@@ -246,26 +248,25 @@ function generateFallbackResponse(query: string, courses: any[], batches: any[])
     q.includes('start') ||
     q.includes('deadline')
   ) {
-    const b = batches[0]
     return isAmharic
-      ? `📅 **የኦንላይን ኮርሶችና ማኑዋሎች መረጃ:**\n\nበአሁኑ ወቅት ሁሉም የቪዲዮ ኮርሶች እና የቴክኒክ ሰርኪውት መመሪያዎች በኦንላይን ክፍት ናቸው!\n\n• **ሁኔታ:** ክፍት ነው\n• **የመማሪያ መንገድ:** በስልክ ወይም በኮምፒውተር 24/7 በራስዎ ፍጥነት\n• **ክፍያ:** በቻፓ (Chapa) አማካኝነት በቴሌብር፣ በሲቢኢ ብር ወይም በባንክ ካርድ በቅጽበት ይከፈታል\n\n👉 [ኦንላይን ኮርሶችን ለመመልከት እዚህ ይጫኑ](/library) ወይም በ **${schoolConfig.phone}** ይደውሉልን!`
-      : `📅 **Online Courses & Technical Manuals:**\n\nAll practical video masterclasses and high-resolution schematics are open and accessible 24/7!\n\n• **Format:** 100% Online, self-paced on your mobile phone or laptop\n• **Activation:** Instant automatic unlocking via Chapa (Telebirr, CBEBirr, Cards)\n\n👉 [Browse Online Courses & Manuals](/library) or call us at **${schoolConfig.phone}**!`
+      ? `📅 **የስልጠና ፕሮግራሞችና የምዝገባ መረጃ:**\n\nበአሁኑ ወቅት የስልጠና ምዝገባ ክፍት ነው!\n\n• **ሁኔታ:** ምዝገባ ክፍት ነው\n• **የስልጠና ቦታ:** ባሕር ዳር፣ ሲግናል ሞል 4ኛ ፎቅ ቢሮ ቁ.409\n• **የምዝገባ መንገድ:** በድረ-ገፃችን በቀጥታ መመዝገብ ወይም በስልክ ማነጋገር ይችላሉ\n\n👉 [የምናስተምራቸውን ትምህርቶች ለመመልከት እዚህ ይጫኑ](/#courses) ወይም በ **${schoolConfig.phone}** ይደውሉልን!`
+      : `📅 **Training Programs & Intake Schedule:**\n\nAdmissions and registrations are currently open!\n\n• **Status:** Open for registration\n• **Campus Location:** Signal Mall 4th Floor, Office #409, Bahir Dar\n• **Enrollment:** Register directly online or call admissions\n\n👉 [Explore our courses](/#courses) or call us at **${schoolConfig.phone}**!`
   }
 
   // 3. Mobile Repair Course
   if (q.includes('mobile') || q.includes('phone') || q.includes('ሞባይል') || q.includes('ስልክ')) {
     const mobileCourse = courses.find((c) => c.slug.includes('mobile') || c.title.includes('ሞባይል'))
     return isAmharic
-      ? `📱 **የሞባይል ስልክ ጥገና ስልጠና (Smartphone Repair Training):**\n\nይህ ስልጠና ከጀማሪ እስከ ከፍተኛ ደረጃ የሃርድዌርና የሶፍትዌር ጥገናን፣ ማይክሮ-ሶልደሪንግን (Micro-soldering) እና የስክሪን ቅየራን በተሟላ የቪዲዮ ትምህርት ያካትታል።\n\n• **የሚሸፈኑ ርዕሶች:** የቦርድ ዲያግኖስቲክስ፣ አይሲ (IC) ማንሳትና መትከል፣ ፍላሽ ማድረግ፣ ኔትወርክና ባትሪ ጥገና\n• **ቆይታ:** ${mobileCourse?.duration || 'በራስዎ ፍጥነት'}\n• **ክፍያ:** ${mobileCourse?.price || 'ተመጣጣኝ'} ETB\n\n👉 [ኮርሱን በኦንላይን ኮርሶች ለመጀመር እዚህ ይጫኑ](/library)!`
-      : `📱 **Mobile Phone Repair Training Track:**\n\nComprehensive practical training covering hardware diagnostics, software troubleshooting, micro-soldering, and screen replacement.\n\n• **Topics:** Board-level troubleshooting, IC rework, flashing, unlocking, power circuits\n• **Duration:** ${mobileCourse?.duration || 'Self-paced'}\n• **Tuition:** ${mobileCourse?.price || 'Affordable'} ETB\n\n👉 [Start learning in Online Courses](/library)!`
+      ? `📱 **የሞባይል ስልክ ጥገና ስልጠና (Smartphone Repair Training):**\n\nይህ ስልጠና ከጀማሪ እስከ ከፍተኛ ደረጃ የሃርድዌርና የሶፍትዌር ጥገናን፣ ማይክሮ-ሶልደሪንግን (Micro-soldering) እና የስክሪን ቅየራን በተሟላ ተግባራዊ ልምምድ ያካትታል።\n\n• **የሚሸፈኑ ርዕሶች:** የቦርድ ዲያግኖስቲክስ፣ አይሲ (IC) ማንሳትና መትከል፣ ፍላሽ ማድረግ፣ ኔትወርክና ባትሪ ጥገና\n• **ቆይታ:** ${mobileCourse?.duration || 'በተግባር የተደገፈ'}\n• **ክፍያ:** ${mobileCourse?.price || 'ተመጣጣኝ'} ETB\n\n👉 [በስልጠናው ለመመዝገብ እዚህ ይጫኑ](/register) ወይም በ **${schoolConfig.phone}** ይደውሉልን!`
+      : `📱 **Mobile Phone Repair Training Track:**\n\nComprehensive practical training covering hardware diagnostics, software troubleshooting, micro-soldering, and screen replacement.\n\n• **Topics:** Board-level troubleshooting, IC rework, flashing, unlocking, power circuits\n• **Duration:** ${mobileCourse?.duration || 'Hands-on practical'}\n• **Tuition:** ${mobileCourse?.price || 'Affordable'} ETB\n\n👉 [Register for this course](/register) or call us at **${schoolConfig.phone}**!`
   }
 
   // 4. Computer / Laptop Course
   if (q.includes('computer') || q.includes('laptop') || q.includes('ኮምፒውተር') || q.includes('ላፕቶፕ')) {
     const pcCourse = courses.find((c) => c.slug.includes('computer') || c.title.includes('ኮምፒውተር'))
     return isAmharic
-      ? `💻 **የኮምፒውተርና ላፕቶፕ ጥገና ስልጠና:**\n\nስለ ዴስክቶፕና ላፕቶፕ ኮምፒውተሮች ሃርድዌርና ሶፍትዌር ጥገና፣ ዊንዶውስ መጫን፣ የማዘርቦርድ ጥገናና የኔትወርክ መስመር ዝርጋታ በጥልቀት የሚያስተምር ተግባራዊ ስልጠና ነው።\n\n• **ቆይታ:** ${pcCourse?.duration || 'በራስዎ ፍጥነት'}\n\n👉 [ኮርሱን በኦንላይን ለመጀመር እዚህ ይጫኑ](/library)!`
-      : `💻 **Computer & Laptop Maintenance Training Track:**\n\nFull training covering PC & laptop hardware repair, motherboard diagnostics, operating system installation, virus removal, and network cable configuration.\n\n• **Duration:** ${pcCourse?.duration || 'Self-paced'}\n\n👉 [Click here to access online course](/library)!`
+      ? `💻 **የኮምፒውተርና ላፕቶፕ ጥገና ስልጠና:**\n\nስለ ዴስክቶፕና ላፕቶፕ ኮምፒውተሮች ሃርድዌርና ሶፍትዌር ጥገና፣ ዊንዶውስ መጫን፣ የማዘርቦርድ ጥገናና የኔትወርክ መስመር ዝርጋታ በጥልቀት የሚያስተምር ተግባራዊ ስልጠና ነው።\n\n• **ቆይታ:** ${pcCourse?.duration || 'በተግባር የተደገፈ'}\n\n👉 [በስልጠናው ለመመዝገብ እዚህ ይጫኑ](/register) ወይም በ **${schoolConfig.phone}** ይደውሉልን!`
+      : `💻 **Computer & Laptop Maintenance Training Track:**\n\nFull practical training covering PC & laptop hardware repair, motherboard diagnostics, operating system installation, virus removal, and network cable configuration.\n\n• **Duration:** ${pcCourse?.duration || 'Hands-on practical'}\n\n👉 [Register for this course](/register) or call us at **${schoolConfig.phone}**!`
   }
 
   // 5. Location / Address / Directions
@@ -278,8 +279,8 @@ function generateFallbackResponse(query: string, courses: any[], batches: any[])
     q.includes('የት')
   ) {
     return isAmharic
-      ? `📍 **የሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል አድራሻ:**\n\nባሕር ዳር ከተማ፣ **ፓፒረስ ሆቴል ፊት ለፊት**፣ **ሲግናል ሞል ህንፃ 4ኛ ፎቅ** ቢሮ ቁጥር **409**።\n\n📞 **ስልክ ቁጥሮች:**\n• ${schoolConfig.phone}\n• ${schoolConfig.alternatePhone}\n\n💬 **ቴሌግራም:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\nየቢሮ የስራ ሰዓት፡ ከሰኞ እስከ ቅዳሜ ከ 2:30 እስከ 12:00። በደስታ እንቀበልዎታለን!`
-      : `📍 **Hello Technology Training Center Campus Location & Contact:**\n\nBahir Dar city, **opposite Papyrus Hotel**, **Signal Mall 4th Floor**, Office **#409**.\n\n📞 **Phone:**\n• ${schoolConfig.phone}\n• ${schoolConfig.alternatePhone}\n\n💬 **Telegram:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\nOffice Hours: Monday - Saturday, 8:30 AM - 6:00 PM. You are warmly welcome to visit us!`
+      ? `📍 **የሄሎ ቴክኖሎጂ ማሰልጠኛ አድራሻ:**\n\nባሕር ዳር ከተማ፣ **ፓፒረስ ሆቴል ፊት ለፊት**፣ **ሲግናል ሞል ህንፃ 4ኛ ፎቅ** ቢሮ ቁጥር **409**።\n\n📞 **ስልክ ቁጥሮች:**\n• ${schoolConfig.phone}\n• ${schoolConfig.alternatePhone}\n\n💬 **ቴሌግራም:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\nየቢሮ የስራ ሰዓት፡ ከሰኞ እስከ ቅዳሜ ከ 2:30 እስከ 12:00። በደስታ እንቀበልዎታለን!`
+      : `📍 **Hello Technology Training Campus Location & Contact:**\n\nBahir Dar city, **opposite Papyrus Hotel**, **Signal Mall 4th Floor**, Office **#409**.\n\n📞 **Phone:**\n• ${schoolConfig.phone}\n• ${schoolConfig.alternatePhone}\n\n💬 **Telegram:** [${schoolConfig.telegramHandle}](${schoolConfig.telegram})\n\nOffice Hours: Monday - Saturday, 8:30 AM - 6:00 PM. You are warmly welcome to visit us!`
   }
 
   // 6. Registration & Requirements
@@ -294,20 +295,20 @@ function generateFallbackResponse(query: string, courses: any[], batches: any[])
     q.includes('መስፈርት')
   ) {
     return isAmharic
-      ? `📝 **እንዴት መመዝገብና መማር ይቻላል? (How to Enroll):**\n\n1. **በድረ-ገፃችን (Online 24/7):** በ [ኦንላይን ኮርሶች](/library) ገጽ ላይ የሚፈልጉትን ኮርስ ይምረጡ።\n2. **ክፍያ መፈጸም:** በቻፓ (Chapa) በቴሌብር፣ በሲቢኢ ብር ወይም በባንክ ካርድ ይክፈሉ። ወዲያውኑ የቪዲዮ ትምህርቶች እና ማኑዋሎች ይከፈቱልዎታል!\n3. **አካውንት መክፈት:** እስካሁን ካልተመዘገቡ በ [አካውንት መፍጠሪያ](/auth/signup) ላይ በ 1 ደቂቃ ውስጥ መመዝገብ ይችላሉ።\n\n👉 [አሁኑኑ ኦንላይን ኮርሶችን ለመመልከት እዚህ ይጫኑ](/library)!`
-      : `📝 **How to Enroll & Access Courses:**\n\n1. **Browse Online Courses (24/7):** Visit our [Online Courses](/library) to select your desired course or technical manual.\n2. **Instant Payment:** Pay securely via Chapa with Telebirr, CBEBirr, or Bank Cards. Access is unlocked immediately!\n3. **Create Account:** If you don't have an account yet, sign up at [Create Account](/auth/signup).\n\n👉 [Click here to browse online courses](/library)!`
+      ? `📝 **እንዴት መመዝገብና መማር ይቻላል? (How to Enroll):**\n\n1. **የአካል ስልጠና (Campus Workshops):** በድረ-ገፃችን [የምናስተምራቸው ትምህርቶች](/#courses) ክፍል ያሉትን የስልጠና ዘርፎች ይመልከቱና በ [የምዝገባ ገጽ](/register) ላይ ይመዝገቡ።\n2. **የኦንላይን ቪዲዮ ስልጠና (Online Courses):** በየትኛውም ቦታ ሆነው በራስዎ ምቹ ሰዓት ለመማር በ [ኦንላይን ኮርሶች](/library) ገጽ ላይ ኮርሶችን መርጠው ወዲያውኑ መጀመር ይችላሉ።\n3. **ማረጋገጥና መረጃ:** በስልክ ቁጥራችን **${schoolConfig.phone}** ወይም በቴሌግራም [${schoolConfig.telegramHandle}](${schoolConfig.telegram}) ያግኙን!`
+      : `📝 **How to Enroll & Get Started:**\n\n1. **In-Person Workshops:** Browse programs under [Courses We Teach](/#courses) and enroll via [Online Registration](/register).\n2. **Self-Paced Online Courses:** Study anytime from anywhere by exploring [Online Courses](/library).\n3. **Assistance:** Contact our admissions desk at **${schoolConfig.phone}** or via Telegram [${schoolConfig.telegramHandle}](${schoolConfig.telegram})!`
   }
 
   // 7. General Course Catalog Question
   if (q.includes('course') || q.includes('ስልጠና') || q.includes('ትምህርት') || q.includes('ምን ምን')) {
     const list = courses.map((c) => `• **${c.title}** (${c.duration || '2-3 ወራት'})`).join('\n')
     return isAmharic
-      ? `📚 **በሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል የሚሰጡ ዋና ዋና የስልጠና ዘርፎች:**\n\n${list || '• የሞባይል ስልክ ጥገና\n• የኮምፒውተርና ላፕቶፕ ጥገና\n• የቴሌቪዥንና ኤሌክትሮኒክስ ጥገና\n• የኮዲንግና ሶፍትዌር ፕሮግራሚንግ\n• የቪዲዮ ኤዲቲንግ'}\n\nስለ የትኛው ስልጠና በዝርዝር ማወቅ ይፈልጋሉ?`
-      : `📚 **Official Courses Offered at Hello Technology Training Center:**\n\n${list || '• Smartphone Repair & Maintenance\n• Computer & Laptop Maintenance\n• Television & Electronics Diagnostics\n• Coding & Software Programming\n• Video Editing'}\n\nWhich course would you like to learn more about?`
+      ? `📚 **በሄሎ ቴክኖሎጂ ማሰልጠኛ የሚሰጡ ዋና ዋና የስልጠና ዘርፎች:**\n\n${list || '• የሞባይል ስልክ ጥገና\n• የኮምፒውተርና ላፕቶፕ ጥገና\n• የቴሌቪዥንና ኤሌክትሮኒክስ ጥገና\n• የኮዲንግና ሶፍትዌር ፕሮግራሚንግ\n• የቪዲዮ ኤዲቲንግ'}\n\nስለ የትኛው ስልጠና በዝርዝር ማወቅ ይፈልጋሉ?`
+      : `📚 **Official Courses Offered at Hello Technology Training:**\n\n${list || '• Smartphone Repair & Maintenance\n• Computer & Laptop Maintenance\n• Television & Electronics Diagnostics\n• Coding & Software Programming\n• Video Editing'}\n\nWhich course would you like to learn more about?`
   }
 
   // 8. Default fallback
   return isAmharic
-    ? `ሰላም! እንኳን ወደ **ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል** (Hello Technology Training Center) በደህና መጡ! 👋\n\nእኔ የእርስዎ ብልህ የትምህርት ረዳት ነኝ። የሚከተሉትን ጥያቄዎች በደስታ እመልስልዎታለሁ፡\n\n• 📱 **ስለ ስልጠና ዓይነቶችና ክፍያ** (የሞባይል ጥገና፣ ኮምፒውተር፣ ኤሌክትሮኒክስ፣ ኮዲንግ...)\n• 📅 **የቀጣይ ዙር (Batch) መጀመሪያ ቀናት**\n• ⏰ **የስልጠና ፈረቃዎች** (ጠዋት፣ ከሰዓት፣ ማታ፣ ቅዳሜና እሁድ)\n• 📍 **አድራሻና ስልክ**\n\nስለምን ማወቅ ይፈልጋሉ? ከታች መጻፍ ይችላሉ፣ ወይም በቀጥታ በ **${schoolConfig.phone}** ይደውሉልን!`
-    : `Hello and welcome to **Hello Technology Training Center**! 👋\n\nI am your virtual educational advisor. I can help you with:\n\n• 📱 **Courses & Tuition Fees** (Mobile Repair, Computer Maintenance, Electronics, Coding, Video Editing...)\n• 📅 **Upcoming Batch Intakes & Start Dates**\n• ⏰ **Class Shifts** (Morning, Afternoon, Evening, Weekend)\n• 📍 **Campus Location & Directions**\n• 📝 **Admissions & Online Registration**\n\nHow can I help you today? You can type your question below or call us at **${schoolConfig.phone}**!`
+    ? `ሰላም! እንኳን ወደ **ሄሎ ቴክኖሎጂ ማሰልጠኛ** (Hello Technology Training) በደህና መጡ! 👋\n\nእኔ የእርስዎ ብልህ የትምህርት ረዳት ነኝ። የሚከተሉትን ጥያቄዎች በደስታ እመልስልዎታለሁ፡\n\n• 📱 **ስለ ስልጠና ዓይነቶችና ክፍያ** (የሞባይል ጥገና፣ ኮምፒውተር፣ ኤሌክትሮኒክስ፣ ኮዲንግ...)\n• 📅 **የቀጣይ ዙር (Batch) መጀመሪያ ቀናት**\n• ⏰ **የስልጠና ፈረቃዎች** (ጠዋት፣ ከሰዓት፣ ማታ፣ ቅዳሜና እሁድ)\n• 📍 **አድራሻና ስልክ**\n\nስለምን ማወቅ ይፈልጋሉ? ከታች መጻፍ ይችላሉ፣ ወይም በቀጥታ በ **${schoolConfig.phone}** ይደውሉልን!`
+    : `Hello and welcome to **Hello Technology Training**! 👋\n\nI am your virtual educational advisor. I can help you with:\n\n• 📱 **Courses & Tuition Fees** (Mobile Repair, Computer Maintenance, Electronics, Coding, Video Editing...)\n• 📅 **Upcoming Batch Intakes & Start Dates**\n• ⏰ **Class Shifts** (Morning, Afternoon, Evening, Weekend)\n• 📍 **Campus Location & Directions**\n• 📝 **Admissions & Online Registration**\n\nHow can I help you today? You can type your question below or call us at **${schoolConfig.phone}**!`
 }

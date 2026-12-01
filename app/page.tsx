@@ -1,18 +1,14 @@
-import { getPublishedCourses, getPublishedTrustedPartners } from '@/lib/content'
+import { getPublishedCourses } from '@/lib/content'
 import { HomePageClient } from '@/components/home-page-client'
 
 export const revalidate = 60
 
 export default async function HomePage() {
-  const [courses, trustedPartners] = await Promise.all([
-    getPublishedCourses(),
-    getPublishedTrustedPartners(),
-  ])
+  const courses = await getPublishedCourses()
 
   return (
     <HomePageClient
       courses={courses}
-      trustedPartners={trustedPartners}
     />
   )
 }

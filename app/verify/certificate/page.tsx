@@ -4,17 +4,11 @@ import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Award,
   CheckCircle2,
   ShieldCheck,
   Search,
-  Building,
-  GraduationCap,
-  Calendar,
-  ExternalLink,
   ChevronRight,
   Phone,
-  Mail,
   AlertCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -95,8 +89,8 @@ function CertificateVerifierContent() {
 
           <p className="text-sm text-muted-foreground leading-relaxed">
             {isAm
-              ? 'በሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል የተሰጡ የቴክኒክና ሙያ ብቃት ማረጋገጫ የምስክር ወረቀቶችን በኦፊሴላዊ መረጃ ቋታችን ውስጥ ትክክለኛነታቸውን ያረጋግጡ።'
-              : 'Authenticate credentials, accredited TVET qualifications, and practical technical competency milestones issued by Hello Technology Training Center.'}
+              ? 'በሄሎ ቴክኖሎጂ ማሰልጠኛ የተሰጡ የቴክኒክና ሙያ ብቃት ማረጋገጫ የምስክር ወረቀቶችን በኦፊሴላዊ መረጃ ቋታችን ውስጥ ትክክለኛነታቸውን ያረጋግጡ።'
+              : 'Authenticate credentials, accredited TVET qualifications, and practical technical competency milestones issued by Hello Technology Training.'}
           </p>
         </div>
 
@@ -149,7 +143,7 @@ function CertificateVerifierContent() {
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">
               {isAm
-                ? `በዚህ መለያ ቁጥር (${query}) በሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል የተመዘገበ ተማሪ ወይም የተሰጠ የምስክር ወረቀት የለም። እባክዎ ቁጥሩን በድጋሚ ያረጋግጡ ወይም አድሚሽን ቢሮውን ያነጋግሩ።`
+                ? `በዚህ መለያ ቁጥር (${query}) በሄሎ ቴክኖሎጂ ማሰልጠኛ የተመዘገበ ተማሪ ወይም የተሰጠ የምስክር ወረቀት የለም። እባክዎ ቁጥሩን በድጋሚ ያረጋግጡ ወይም አድሚሽን ቢሮውን ያነጋግሩ።`
                 : `No accredited trainee record or certificate was found matching serial "${query}". Please check the spelling or contact the admissions registrar.`}
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -253,7 +247,7 @@ function CertificateVerifierContent() {
               <div>
                 <p className="font-bold text-foreground">
                   {isAm
-                    ? 'ይህ የምስክር ወረቀት በሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል የተረጋገጠ ነው።'
+                    ? 'ይህ የምስክር ወረቀት በሄሎ ቴክኖሎጂ ማሰልጠኛ የተረጋገጠ ነው።'
                     : 'This credential is confirmed and registered with the Hello Technology Registrar in Bahir Dar.'}
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed">

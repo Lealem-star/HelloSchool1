@@ -4,37 +4,20 @@ import React, { useState, useEffect } from 'react'
 import {
   BookOpen,
   Video,
-  FileText,
-  CircuitBoard,
   Plus,
   Pencil,
   Trash2,
   Search,
   Check,
   X,
-  Lock,
-  Sparkles,
   RefreshCw,
-  Eye,
-  Sliders,
-  DollarSign,
-  Layers,
   Clock,
   Play,
   CheckCircle2,
-  AlertCircle,
-  HelpCircle,
-  Tag,
-  ChevronDown,
-  ChevronUp,
   Upload,
   Loader2,
   Copy,
-  ExternalLink,
-  ShieldCheck,
   ShoppingBag,
-  CreditCard,
-  UserCheck,
   Phone,
   Mail,
   User,
@@ -109,7 +92,7 @@ export function AdminLibraryView({
   onDelete,
 }: AdminLibraryViewProps) {
   // Main Sub-Tab switcher: 'catalog' | 'purchases'
-  const [subTab, setSubTab] = useState<'catalog' | 'purchases'>('catalog')
+  const [subTab] = useState<'catalog' | 'purchases'>('catalog')
 
   // Catalog search & filters
   const [search, setSearch] = useState('')
@@ -557,7 +540,7 @@ export function AdminLibraryView({
                 Total Revenue
               </span>
               <p className="mt-1 text-2xl font-black text-blue-600 dark:text-sky-400">
-                {totalETBRevenue.toLocaleString()} ETB
+                {(totalETBRevenue || 0).toLocaleString()} ETB
               </p>
             </div>
           </div>
@@ -920,7 +903,7 @@ export function AdminLibraryModal({
         title: `Lesson ${newIdx}: Practical Diagnostic Procedure`,
         duration: '15:00',
         summary: 'Bench procedure notes and multimeter testing.',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: fileUrl || '',
       },
     ])
   }

@@ -2,7 +2,6 @@
   "name": "my-project",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
@@ -13,6 +12,7 @@
     "prisma:studio": "prisma studio",
     "db:seed": "npx tsx scripts/sync-data.ts",
     "db:sync": "npx tsx scripts/sync-data.ts",
+    "create-admin": "node scripts/create-admin.js",
     "cpanel:setup": "prisma generate && prisma db push"
   },
   "prisma": {
@@ -26,7 +26,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
-    "mysql2": "^3.12.0",
     "next": "16.4.3",
     "react": "^19",
     "react-dom": "^19",
@@ -43,7 +42,6 @@
     "postcss": "^8.5",
     "prisma": "^6.0.0",
     "tailwindcss": "^4.3.3",
-    "ts-node": "^10.9.2",
     "typescript": "5.7.3"
   }
 }

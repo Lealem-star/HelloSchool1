@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og'
 
 export const runtime = 'nodejs'
-export const alt = 'Hello Technology Training Center (ሄሎ ቴክኖሎጂ ማሰልጠኛ ማዕከል)'
+export const dynamic = 'force-dynamic'
+export const alt = 'Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ)'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -69,7 +70,7 @@ export default async function OpenGraphImage() {
                   color: '#dbeafe',
                 }}
               >
-                TRAINING CENTER · BAHIR DAR
+                TRAINING · BAHIR DAR
               </span>
             </div>
           </div>

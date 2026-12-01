@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import {
   Bell,
   Mail,
@@ -15,23 +15,32 @@ import {
   Loader2,
   Check,
   CheckCheck,
-  Filter,
-  Eye,
-  Archive,
-  RefreshCw,
   FileText,
   MessageSquare,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Sparkles,
-  MapPin,
-  Users,
-  Briefcase,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/dialog-modal'
-import type { AdminCompanyInquiry } from '@/components/admin-company-views'
+
+export type AdminCompanyInquiry = {
+  id: string
+  companyName: string
+  institutionType: string
+  contactPerson: string
+  jobTitle: string | null
+  email: string
+  phone: string
+  employeeCount: string | null
+  trainingFocus: string | null
+  location: string | null
+  message: string | null
+  status: string
+  adminNotes: string | null
+  createdAt: string
+  updatedAt: string
+}
 
 export type StudentInquiry = {
   id: string
@@ -643,7 +652,7 @@ export function AdminInquiryReaderModal({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/85 pt-2 border-t border-white/15">
             <div className="flex items-center gap-2">
               <Calendar className="size-3.5" />
-              <span>Submitted {new Date(inquiry.createdAt).toLocaleString()}</span>
+              <span>Submitted {inquiry.createdAt ? new Date(inquiry.createdAt).toLocaleString() : 'Recently'}</span>
               <span>•</span>
               <span className="font-semibold text-white/90">
                 {formatRelativeTime(inquiry.createdAt)}

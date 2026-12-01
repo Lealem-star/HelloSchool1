@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og'
 import { getPublishedCourseBySlug } from '@/lib/content'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 export const alt = 'Hello Technology Course Curriculum & Practical Bench Training'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
@@ -88,7 +89,7 @@ export default async function OpenGraphImage({
                   color: '#dbeafe',
                 }}
               >
-                TRAINING CENTER · BAHIR DAR
+                TRAINING · BAHIR DAR
               </span>
             </div>
           </div>

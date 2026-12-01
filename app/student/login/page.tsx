@@ -23,7 +23,6 @@ function StudentLoginForm() {
   const redirectParam = searchParams.get('redirect')
   const courseParam = searchParams.get('course')
   const identifierParam = searchParams.get('identifier')
-  const existingParam = searchParams.get('existing')
   const { language } = useLanguage()
   const isAm = language === 'am'
 
@@ -33,46 +32,22 @@ function StudentLoginForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const resolveDestination = () => {
-    const savedRedirect =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('hellotvet_pending_redirect')
-        : null
-    const savedCourse =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('hellotvet_cart_course')
-        : null
-
-    const targetRedirect =
-      redirectParam ||
-      savedRedirect ||
-      (courseParam ? `/cart?course=${encodeURIComponent(courseParam)}` : null) ||
-      (savedCourse ? `/cart?course=${encodeURIComponent(savedCourse)}` : null)
-
-    if (targetRedirect && targetRedirect.startsWith('/')) {
-      return targetRedirect
-    }
-    return '/student/dashboard'
-  }
-
-  // If already signed in, skip the login screen and continue to the destination
+  // If already logged in as student, immediately redirect to their student portal
   useEffect(() => {
     let isMounted = true
-    fetch('/api/student/me', { cache: 'no-store', credentials: 'same-origin' })
+    fetch('/api/student/me')
       .then((res) => res.json())
       .then((data) => {
-        if (!isMounted || !data?.student) return
-        const destination = resolveDestination()
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem('hellotvet_pending_redirect')
-          window.location.replace(destination)
+        if (isMounted && data.student) {
+          router.replace('/student/dashboard')
         }
       })
       .catch(() => {})
+
     return () => {
       isMounted = false
     }
-  }, [redirectParam, courseParam])
+  }, [router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -82,7 +57,6 @@ function StudentLoginForm() {
     try {
       const res = await fetch('/api/student/login', {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
       })
@@ -97,13 +71,28 @@ function StudentLoginForm() {
         )
       }
 
-      const destination = resolveDestination()
+      // Clear any pending cart/redirect keys so student always lands on portal
       if (typeof window !== 'undefined') {
         localStorage.removeItem('hellotvet_pending_redirect')
-        window.location.assign(destination)
-      } else {
-        router.push(destination)
+        localStorage.removeItem('hellotvet_cart_course')
+        if (data.student?.fullName) {
+          localStorage.setItem('hellotvet_student_name', data.student.fullName)
+        }
+        if (data.student?.avatarUrl) {
+          localStorage.setItem('hellotvet_student_avatar', data.student.avatarUrl)
+        }
       }
+
+      // Always redirect student directly to their portal dashboard
+      const isPortalRoute =
+        redirectParam &&
+        (redirectParam.startsWith('/student') ||
+          redirectParam.startsWith('/profile') ||
+          redirectParam.startsWith('/achievements') ||
+          redirectParam.startsWith('/account'))
+
+      const targetDestination = isPortalRoute ? redirectParam : '/student/dashboard'
+      router.push(targetDestination)
     } catch (err: any) {
       setError(
         err.message ||
@@ -129,9 +118,9 @@ function StudentLoginForm() {
           <div className="text-center mb-3">
             <Link href="/" className="inline-flex items-center gap-2 mb-2 group">
               <img
-                src="/images/helloschool.jpg"
-                alt="Hello Technology Training Center"
-                className="h-10 w-auto rounded-xl object-contain bg-white/95 p-1 shadow-sm transition-transform group-hover:scale-105"
+                src="/images/helloschool.jpg?v=2"
+                alt="Hello Technology Training"
+                className="size-10 rounded-full object-cover shadow-sm transition-transform group-hover:scale-105"
               />
             </Link>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-3 py-0.5 text-[11px] font-bold text-blue-600 dark:text-sky-400 border border-blue-500/20 mb-1">
@@ -150,16 +139,6 @@ function StudentLoginForm() {
 
           {/* Login Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">
-            {existingParam === '1' && !error && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-sky-300">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                <span>
-                  {isAm
-                    ? 'በዚህ ስልክ ወይም ኢሜይል የተከፈተ አካውንት አለ። እባክዎ ነባር የይለፍ ቃልዎን አስገብተው ይግቡ።'
-                    : 'An account with this phone or email already exists. Please enter your existing password to sign in.'}
-                </span>
-              </div>
-            )}
             {error && (
               <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
                 <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -180,7 +159,7 @@ function StudentLoginForm() {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={
-                      isAm ? '0912345678 ወይም ስም@hellotechnology.edu.et' : '0912345678 or name@hellotechnology.edu.et'
+                      isAm ? '0912345678 ወይም ስም@hellotvet.com' : '0912345678 or name@hellotvet.com'
                     }
                     className="w-full h-10 rounded-xl border border-input bg-background/80 pl-10 pr-3.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
