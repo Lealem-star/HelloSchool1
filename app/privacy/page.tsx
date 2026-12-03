@@ -15,9 +15,9 @@ import { SiteShell } from '@/components/site'
 import { schoolConfig } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy & Student Data Protection | Hello Technology Training',
+  title: 'Privacy Policy & Data Protection | Hello Technology Training',
   description:
-    'Learn how Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) protects student personal information, portal credentials, and registration records.',
+    'Learn how Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) protects student accounts, online course progress, Chapa payment references, and inquiry records.',
 }
 
 export default function PrivacyPolicyPage() {
@@ -45,14 +45,14 @@ export default function PrivacyPolicyPage() {
                 የግል መረጃ ጥበቃ ፖሊሲ (Privacy Policy)
               </h1>
               <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
-                At <strong>{schoolConfig.name} ({schoolConfig.englishName})</strong>, we are committed to protecting the privacy, security, and integrity of all student data, registration records, and communications.
+                At <strong>{schoolConfig.name} ({schoolConfig.englishName})</strong>, we are committed to protecting the privacy, security, and integrity of all student accounts, learning records, payment references, and inquiries.
               </p>
             </div>
             <div className="shrink-0 text-xs text-muted-foreground bg-muted/40 p-4 rounded-2xl border border-border/60">
               <p className="font-semibold text-foreground">Last Updated:</p>
-              <p className="font-mono mt-0.5 text-[#155DFC]">October 2026</p>
+              <p className="font-mono mt-0.5 text-[#155DFC]">December 2026</p>
               <p className="mt-2 font-semibold text-foreground">Applies To:</p>
-              <p>All Students, Applicants & Visitors</p>
+              <p>Learners, Corporate Inquiries & Visitors</p>
             </div>
           </div>
         </div>
@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <h3 className="font-bold text-sm text-foreground">Encrypted Credentials</h3>
             <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-              Student portal passwords are encrypted using one-way bcrypt hashing. No plain-text passwords are ever stored.
+              Student and staff passwords are protected with one-way bcrypt hashing. Plain-text passwords are never stored.
             </p>
           </div>
 
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <h3 className="font-bold text-sm text-foreground">Zero Third-Party Selling</h3>
             <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-              We never sell, rent, or trade your phone numbers, emails, or personal details with third-party advertisers.
+              We never sell, rent, or trade your phone numbers, email addresses, or personal details with third-party advertisers.
             </p>
           </div>
 
@@ -85,7 +85,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <h3 className="font-bold text-sm text-foreground">Essential Storage Only</h3>
             <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-              We use local storage strictly for student sessions, language selection (አማርኛ/EN), and theme preferences.
+              We use session cookies and local storage strictly for portal login, cart state, language (አማርኛ/EN), and theme preferences.
             </p>
           </div>
         </div>
@@ -101,20 +101,20 @@ export default function PrivacyPolicyPage() {
               የምንሰበስባቸው መረጃዎች (Information We Collect)
             </h2>
             <p className="text-muted-foreground mb-4">
-              When prospective students register online, submit an inquiry, or visit our admissions office in Bahir Dar, we collect the following essential educational data:
+              Depending on how you interact with our online learning platform, we collect only the information needed to provide our active services:
             </p>
             <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
               <li>
-                <strong className="text-foreground">Personal Identification:</strong> Full Student Name (የተማሪው ሙሉ ስም), Phone Number (ስልክ ቁጥር), Personal Email, City/Town of residence, and Telegram handle.
+                <strong className="text-foreground">Student Portal Account Data:</strong> Full name (ሙሉ ስም), phone number or email address, encrypted password hash, optional city and profile avatar, and your system-generated Student ID (e.g., <code className="text-[#155DFC]">STU-...</code>).
               </li>
               <li>
-                <strong className="text-foreground">Course & Cohort Shift Preferences:</strong> Selected technical course track (e.g., Mobile Phone Repair, Computer Maintenance), preferred shift (Morning, Afternoon, Evening, Weekend), and intake Batch code.
+                <strong className="text-foreground">Learning &amp; Certificate Records:</strong> Purchased or unlocked online video courses and technical books/manuals, lesson completion progress, quiz activity, and issued certificate identifiers.
               </li>
               <li>
-                <strong className="text-foreground">Official Verification Documents:</strong> Copy of Kebele ID card / Passport and 2 passport-size photographs submitted for TVET accreditation and graduation records.
+                <strong className="text-foreground">Chapa Payment References:</strong> Transaction reference codes (<code className="text-[#155DFC]">tx_ref</code>), payment status, and ETB amount returned by Chapa checkout verification. <em>We do not collect or store bank PINs, Telebirr PINs, or payment card numbers on our servers.</em>
               </li>
               <li>
-                <strong className="text-foreground">Payment Records:</strong> Transaction reference numbers and deposit slips (e.g. Telebirr, CBE deposit slips). <em>Note: We do NOT collect or store credit/debit card numbers on this website.</em>
+                <strong className="text-foreground">Training &amp; Corporate Inquiries:</strong> Contact details, course interest, or organizational training needs submitted through our student inquiry form, contact page, or Corporate &amp; Institutional Training form.
               </li>
             </ul>
           </section>
@@ -128,34 +128,34 @@ export default function PrivacyPolicyPage() {
               መረጃውን ለምን እንጠቀምበታለን? (How We Use Your Information)
             </h2>
             <p className="text-muted-foreground mb-3">
-              All collected student information is used strictly for legitimate technical education and training administration:
+              All collected information is used strictly to operate and support our educational platform and training services:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
               <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/60">
-                <p className="font-bold text-foreground">🎓 Admissions & Student Accounts</p>
+                <p className="font-bold text-foreground">🎓 Student Portal &amp; Course Access</p>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Generating official student IDs and institutional portal emails (<code className="text-[#155DFC]">@hellotechnology.edu.et</code>) so students can access assignments, digital libraries, and lab resources.
+                  Managing your student account, unlocking purchased video masterclasses and digital manuals, and syncing your lesson progress across sessions.
                 </p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/60">
-                <p className="font-bold text-foreground">📅 Academic Scheduling & Notifications</p>
+                <p className="font-bold text-foreground">💳 Chapa Checkout Verification</p>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Contacting students via SMS/phone regarding batch start dates, shift timings, orientation days, and practical workshop notices.
+                  Verifying completed Chapa transactions so your digital courses or books are activated immediately on your dashboard.
                 </p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/60">
-                <p className="font-bold text-foreground">📜 Certification & Verification</p>
+                <p className="font-bold text-foreground">📜 Certificate Issuance &amp; Verification</p>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Validating practical lab attendance (minimum 80% required) and printing official accredited TVET certificates upon successful graduation.
+                  Generating completion certificates for finished online video courses and allowing employers or institutions to verify authenticity via our public Certificate Verification tool.
                 </p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/60">
-                <p className="font-bold text-foreground">🛡️ Security & Support</p>
+                <p className="font-bold text-foreground">💬 Admissions, Corporate &amp; AI Support</p>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Responding to questions submitted via our admissions chat, phone lines, or Telegram channel.
+                  Responding to individual course inquiries, preparing customized corporate training proposals, and assisting visitors through our AI educational advisor chat.
                 </p>
               </div>
             </div>
@@ -167,18 +167,18 @@ export default function PrivacyPolicyPage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 3
               </span>
-              ኩኪዎችና የዳታ ማከማቻ (Cookies & Storage Policy)
+              ኩኪዎችና የዳታ ማከማቻ (Cookies &amp; Storage Policy)
             </h2>
             <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
-              Hello Technology Training believes in clean, non-intrusive web technology. <strong>We do not use invasive third-party tracking cookies or sell your browsing activity.</strong>
+              Hello Technology Training believes in clean, non-intrusive web technology. <strong>We do not use invasive third-party advertising cookies or sell your browsing activity.</strong>
             </p>
             <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm mt-2">
               Our site uses only <strong>Essential Functional Storage</strong>:
             </p>
             <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground list-disc list-inside">
-              <li><strong className="text-foreground">Authentication Tokens:</strong> Secure HTTP cookies that keep students and staff signed in to their dashboards.</li>
-              <li><strong className="text-foreground">Language Preference:</strong> Remembering whether you view the site in Amharic (አማርኛ) or English.</li>
-              <li><strong className="text-foreground">Display Theme:</strong> Remembering your Light or Dark Mode visual preference.</li>
+              <li><strong className="text-foreground">Session Cookies:</strong> Signed HTTP-only cookies that keep students and administrators securely signed in.</li>
+              <li><strong className="text-foreground">Cart &amp; Portal Preferences:</strong> Local storage for your selected course/book in the checkout cart, notification read state, and consent banner status.</li>
+              <li><strong className="text-foreground">Language &amp; Display Theme:</strong> Remembering your Amharic (አማርኛ) / English selection and Light or Dark Mode preference.</li>
             </ul>
           </section>
 
@@ -188,15 +188,15 @@ export default function PrivacyPolicyPage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 4
               </span>
-              የተማሪዎች መብት (Your Rights as a Student)
+              የተማሪዎች መብት (Your Rights &amp; Account Controls)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-              Every enrolled student or prospective applicant has the right to:
+              Every registered student or inquirer has the right to:
             </p>
             <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground list-disc list-inside">
-              <li>Inspect and review the personal information kept in their student portal record.</li>
-              <li>Request corrections or updates to their phone number, email, or chosen shift.</li>
-              <li>Request password resets at any time through our admissions desk or student portal.</li>
+              <li>View and update their full name, personal email, phone number, city, and profile picture directly from their Student Dashboard account settings.</li>
+              <li>Change their account password at any time from the Security settings tab in the Student Portal.</li>
+              <li>Request correction or removal of submitted inquiry records by contacting our support team.</li>
             </ul>
           </section>
 
@@ -207,7 +207,7 @@ export default function PrivacyPolicyPage() {
               ጥያቄ ወይም አስተያየት አለዎት? (Questions Regarding Privacy)
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              If you have any questions about our privacy policy or how your student data is handled, feel free to visit our campus or contact us directly:
+              If you have any questions about our privacy policy or how your account and learning data are handled, please contact us:
             </p>
             <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium">
               <a

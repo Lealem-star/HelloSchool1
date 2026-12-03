@@ -913,8 +913,8 @@ export function Footer() {
           </div>
           <p className="max-w-md text-sm leading-7 text-blue-100">
             {language === 'am'
-              ? 'በኢትዮጵያ ለቀጣዩ ትውልድ የኤሌክትሮኒክስ፣ የስማርትፎን እና የኮምፒውተር ጥገና ባለሙያዎች የተዘጋጀ ተግባራዊ የቴክኒክ ስልጠና።'
-              : 'Practical technical education for the next generation of electronics, smartphone, and computer repair professionals in Ethiopia.'}
+              ? 'በአጠቃላይ የኤሌክትሮኒክስ ጥገና ፣ በዲጂታል አርት ስልጠና፣ በኮምፒውተር ሶፍትዌሮች እና በሌሎች ሞያዎች ብቁ ትውልድ የሚያወጣ ተቋም!'
+              : 'An institution empowering a skilled generation in electronics repair, digital art training, computer software, and other technical trades!'}
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <a
@@ -1024,7 +1024,7 @@ export function Footer() {
             </Link>
             <span className="text-blue-500">·</span>
             <Link href="/refund-policy" className="hover:text-white underline-offset-4 hover:underline transition-colors">
-              {language === 'am' ? 'የክፍያ ተመላሽና ዝውውር' : 'Refunds'}
+              {language === 'am' ? 'የክፍያ ተመላሽ ደንብ' : 'Refunds'}
             </Link>
           </div>
 
@@ -1098,16 +1098,7 @@ export function StatStrip() {
   return (
     <div className="py-8 bg-transparent">
       <div className="container mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-          <div className="card-hover-lift group flex flex-col items-center justify-center rounded-2xl border border-blue-400/30 bg-gradient-to-br from-[#0c2f86] via-[#1048ca] to-[#155DFC] p-6 text-center text-white shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-white/20 text-white border border-white/30 shadow-md transition-transform duration-300 group-hover:scale-110">
-              <Sparkles className="size-6 text-amber-300" />
-            </span>
-            <p className="mt-4 text-2xl font-bold tracking-tight text-white md:text-3xl">1,200+</p>
-            <p className="mt-1 text-xs font-semibold text-blue-100">
-              {isAm ? 'የሰለጠኑ ቴክኒሻኖች' : 'Technicians Mentored'}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
           <div className="card-hover-lift group flex flex-col items-center justify-center rounded-2xl border border-blue-400/30 bg-gradient-to-br from-[#0c2f86] via-[#1048ca] to-[#155DFC] p-6 text-center text-white shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300">
             <span className="flex size-12 items-center justify-center rounded-xl bg-white/20 text-white border border-white/30 shadow-md transition-transform duration-300 group-hover:scale-110">
               <Wrench className="size-6 text-white" />
@@ -1122,7 +1113,7 @@ export function StatStrip() {
               <ShieldCheck className="size-6 text-emerald-300" />
             </span>
             <p className="mt-4 text-2xl font-bold tracking-tight text-white md:text-3xl">
-              {isAm ? '4 ራሳቸውን የቻሉ' : '4 Dedicated'}
+              {isAm ? 'በቂ ራሳቸውን የቻሉ' : 'Enough Dedicated'}
             </p>
             <p className="mt-1 text-xs font-semibold text-blue-100">
               {isAm ? 'የሃርድዌር ጥገና ላብራቶሪዎች' : 'Hardware Repair Labs'}

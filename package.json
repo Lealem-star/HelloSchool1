@@ -10,13 +10,8 @@
     "prisma:db-push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "db:seed": "npx tsx scripts/sync-data.ts",
-    "db:sync": "npx tsx scripts/sync-data.ts",
     "create-admin": "node scripts/create-admin.js",
     "cpanel:setup": "prisma generate && prisma db push"
-  },
-  "prisma": {
-    "seed": "npx tsx scripts/sync-data.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -26,7 +21,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
-    "next": "16.4.3",
+    "next": "^16.5.0",
     "react": "^19",
     "react-dom": "^19",
     "shadcn": "^4.11.0",

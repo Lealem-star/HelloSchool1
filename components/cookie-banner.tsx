@@ -60,7 +60,7 @@ export function CookieBanner() {
               <p className="text-slate-300 text-xs sm:text-[13px]">
                 {language === 'am' ? (
                   <>
-                    ሄሎ TVET ለተማሪ ፖርታል መግቢያ፣ ለቋንቋ እና ለገጽታ ምርጫዎች አስፈላጊ የሆኑ መረጃዎችን ብቻ ይጠቀማል። ለሶስተኛ ወገን የማስታወቂያ ኩኪዎች አንጠቀምም።{' '}
+                    ሄሎ ቴክኖሎጂ ማሰልጠኛ ለተማሪ ፖርታል መግቢያ፣ ለጋሪ (Cart)፣ ለቋንቋ እና ለገጽታ ምርጫዎች አስፈላጊ የሆኑ መረጃዎችን ብቻ ይጠቀማል። ለሶስተኛ ወገን የማስታወቂያ ኩኪዎች አንጠቀምም።{' '}
                     <Link href="/privacy" className="underline font-medium text-sky-400 hover:text-sky-300 transition-colors">
                       የግል መረጃ ጥበቃ ፖሊሲ
                     </Link>{' '}
@@ -72,7 +72,7 @@ export function CookieBanner() {
                   </>
                 ) : (
                   <>
-                    Hello Technology Training uses essential local storage strictly for student portal sessions and your theme/language preferences. We do not use third-party tracking or advertising cookies.{' '}
+                    Hello Technology Training uses essential session cookies and local storage strictly for student portal sessions, checkout cart state, and your theme/language preferences. We do not use third-party tracking or advertising cookies.{' '}
                     <Link href="/privacy" className="underline font-medium text-sky-400 hover:text-sky-300 transition-colors">
                       Privacy Policy
                     </Link>{' '}

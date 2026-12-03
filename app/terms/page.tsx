@@ -4,8 +4,8 @@ import {
   FileText,
   ShieldAlert,
   GraduationCap,
-  Wrench,
-  Clock,
+  BookOpen,
+  CreditCard,
   AlertTriangle,
   ArrowLeft,
   Phone,
@@ -16,9 +16,9 @@ import { SiteShell } from '@/components/site'
 import { schoolConfig } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Terms of Training & Service | Hello Technology Training',
+  title: 'Terms of Service & Online Learning | Hello Technology Training',
   description:
-    'Official academic terms, workshop safety regulations, attendance requirements, and certification rules for Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ).',
+    'Official terms of service for Hello Technology Training (ሄሎ ቴክኖሎጂ ማሰልጠኛ) covering student accounts, self-paced online courses, digital books, Chapa payments, and certificates.',
 }
 
 export default function TermsOfServicePage() {
@@ -40,20 +40,20 @@ export default function TermsOfServicePage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-bold text-[#155DFC] dark:text-sky-400 mb-4">
-                <FileText className="size-4" /> Academic & Training Agreement
+                <FileText className="size-4" /> Platform &amp; Learning Agreement
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-                የስልጠና ውልና ደንብ (Terms of Training & Service)
+                የአገልግሎትና የመማሪያ ደንብ (Terms of Service)
               </h1>
               <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
-                These terms establish the academic standards, workshop safety rules, attendance requirements, and certification criteria for all trainees at <strong>{schoolConfig.name} ({schoolConfig.englishName})</strong>.
+                These terms govern your use of the <strong>{schoolConfig.name} ({schoolConfig.englishName})</strong> online learning portal, self-paced video courses, technical books, Chapa payments, and certificate verification services.
               </p>
             </div>
             <div className="shrink-0 text-xs text-muted-foreground bg-muted/40 p-4 rounded-2xl border border-border/60">
               <p className="font-semibold text-foreground">Status:</p>
               <p className="font-mono mt-0.5 text-emerald-600 dark:text-emerald-400">● Officially Active</p>
-              <p className="mt-2 font-semibold text-foreground">Campus:</p>
-              <p>Bahir Dar, Ethiopia</p>
+              <p className="mt-2 font-semibold text-foreground">Learning Mode:</p>
+              <p>100% Self-Paced Online</p>
             </div>
           </div>
         </div>
@@ -61,34 +61,34 @@ export default function TermsOfServicePage() {
         {/* 4 Pillars Grid */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
-            <Clock className="size-5 text-[#155DFC] mb-2" />
-            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">80% Attendance</h3>
+            <BookOpen className="size-5 text-[#155DFC] mb-2" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">24/7 Self-Paced</h3>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Required in practical lab sessions to qualify for graduation and certificate.
+              Study unlocked video masterclasses and repair manuals anytime on your dashboard.
             </p>
           </div>
 
           <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
-            <Wrench className="size-5 text-amber-500 mb-2" />
-            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">Workshop Safety</h3>
+            <CreditCard className="size-5 text-amber-500 mb-2" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">Chapa Checkout</h3>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Strict adherence to micro-soldering, ESD, and electrical safety standards.
+              Instant course activation upon Chapa payment verification or free 0 ETB enrollment.
             </p>
           </div>
 
           <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
             <GraduationCap className="size-5 text-emerald-500 mb-2" />
-            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">Practical Exam</h3>
+            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">100% Completion</h3>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Hands-on practical troubleshooting evaluation before certification issuance.
+              Finish all lessons in an online video course to earn a QR-verifiable certificate.
             </p>
           </div>
 
           <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
             <ShieldAlert className="size-5 text-indigo-500 mb-2" />
-            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">Student Portal</h3>
+            <h3 className="font-bold text-xs uppercase tracking-wider text-foreground">Personal License</h3>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Official institutional credentials (@hellotechnology.edu.et) for portal access.
+              Course videos, schematics, and manuals are licensed for individual study only.
             </p>
           </div>
         </div>
@@ -101,15 +101,15 @@ export default function TermsOfServicePage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 1
               </span>
-              የምዝገባና የመግቢያ መስፈርት (Admission & Enrollment)
+              የተማሪ አካውንትና ምዝገባ (Student Accounts &amp; Registration)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm mb-3">
-              By completing online or in-person registration, the trainee agrees to participate fully in the technical curriculum. To finalize admission:
+              To enroll in online courses, access digital books, and track learning progress, users create a Student Portal account:
             </p>
             <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
-              <li>Applicants must provide accurate contact and identity information (full name, valid phone number, residence).</li>
-              <li>Trainees must submit copies of valid identification (Kebele ID or Passport) and 2 passport photos within the first week of enrollment.</li>
-              <li>Seat reservation is confirmed upon completing registration and initial tuition payment according to the selected payment plan (Full or Installment).</li>
+              <li>You must provide accurate identification and contact details (full name and valid phone number or email address).</li>
+              <li>Each student account is strictly personal; sharing login credentials with third parties is prohibited.</li>
+              <li>You are responsible for keeping your account password confidential and updating your contact information in your dashboard if it changes.</li>
             </ul>
           </section>
 
@@ -119,19 +119,19 @@ export default function TermsOfServicePage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 2
               </span>
-              የመገኘትና የሰዓት አከባበር ደንብ (Attendance & Punctuality)
+              የኦንላይን ኮርሶችና መጻሕፍት አጠቃቀም (Digital Content &amp; Intellectual Property)
             </h2>
             <div className="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4 mb-4 text-xs">
               <p className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                <AlertTriangle className="size-4" /> አስፈላጊ ማሳሰቢያ፡ 80% የመገኘት ግዴታ
+                <AlertTriangle className="size-4" /> አስፈላጊ ማሳሰቢያ፡ የይዘት ባለቤትነት መብት
               </p>
               <p className="text-muted-foreground mt-1">
-                Because Hello Technology Training courses are 90%+ practical, consistent lab practice is mandatory. Trainees with unexcused attendance below 80% will not be eligible to sit for the final practical examination or receive the accredited certificate.
+                All video masterclasses, technical repair manuals, schematics, quizzes, and course curricula belong to Hello Technology Training and its instructors. Purchasing or unlocking an item grants a non-transferable, personal learning license.
               </p>
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
-              <li>Trainees must arrive punctually for their assigned cohort shift (Morning, Afternoon, Evening, or Weekend).</li>
-              <li>Absences due to medical or personal emergencies must be reported in advance to the course instructor or admissions desk.</li>
+              <li>You may not copy, screen-record for redistribution, resell, or publicly upload our paid videos or PDF manuals.</li>
+              <li>Free-access resources (0 ETB) may be unlocked directly into your student dashboard subject to the same personal-use rules.</li>
             </ul>
           </section>
 
@@ -141,16 +141,15 @@ export default function TermsOfServicePage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 3
               </span>
-              የላቦራቶሪና የመሳሪያዎች ደህንነት (Workshop & Lab Safety Rules)
+              ክፍያና የኮርስ መክፈቻ (Pricing &amp; Chapa Checkout)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm mb-3">
-              Hello Technology Training provides professional industry-grade testing tools, hot air soldering stations, microscopes, multimeters, and DC power supplies. Trainees must:
+              All digital courses and technical books are priced in Ethiopian Birr (ETB):
             </p>
             <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground list-disc list-inside">
-              <li>Never operate high-temperature soldering equipment without prior instructor safety briefing.</li>
-              <li>Keep workstations clean, organized, and free of food or beverages.</li>
-              <li>Immediately notify instructors of any equipment malfunction, damaged cords, or electrical faults.</li>
-              <li>Care for tools responsibly. Intentional damage or unauthorized removal of school equipment will result in disciplinary action and replacement costs.</li>
+              <li>Paid digital enrollments are processed through Chapa Checkout (supporting supported Ethiopian mobile money and bank channels).</li>
+              <li>Access to purchased items activates automatically on your Student Dashboard once Chapa confirms a successful transaction.</li>
+              <li>Custom corporate or institutional training engagements submitted via our Corporate Training form are quoted and scheduled separately by agreement.</li>
             </ul>
           </section>
 
@@ -160,23 +159,29 @@ export default function TermsOfServicePage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 4
               </span>
-              የምስክር ወረቀት አሰጣጥ (Assessment & Certification Criteria)
+              የምስክር ወረቀት አሰጣጥ (Progress &amp; Certificate Eligibility)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm mb-3">
-              To be awarded the official accredited Hello Technology Training completion certificate:
+              Completion certificates are issued based on verified online learning progress:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3.5 rounded-xl border bg-muted/20">
-                <p className="font-bold text-foreground">1. Practical Competency</p>
-                <p className="text-muted-foreground mt-1">Successfully pass the hands-on hardware/software repair exam on real devices.</p>
+                <p className="font-bold text-foreground">1. Video Courses Only</p>
+                <p className="text-muted-foreground mt-1">
+                  Certificates are issued for completed online video courses. Technical books and reference manuals do not issue completion certificates.
+                </p>
               </div>
               <div className="p-3.5 rounded-xl border bg-muted/20">
-                <p className="font-bold text-foreground">2. Minimum 80% Attendance</p>
-                <p className="text-muted-foreground mt-1">Completion of required lab training hours in your cohort.</p>
+                <p className="font-bold text-foreground">2. 100% Lesson Progress</p>
+                <p className="text-muted-foreground mt-1">
+                  All required lessons and activities in the video course must be marked completed in your Student Portal.
+                </p>
               </div>
               <div className="p-3.5 rounded-xl border bg-muted/20">
-                <p className="font-bold text-foreground">3. Financial Clearance</p>
-                <p className="text-muted-foreground mt-1">Full settlement of applicable course tuition fees.</p>
+                <p className="font-bold text-foreground">3. Public QR Verification</p>
+                <p className="text-muted-foreground mt-1">
+                  Issued certificates can be authenticated anytime via our public <Link href="/verify/certificate" className="text-[#155DFC] underline">Verify Certificate</Link> page.
+                </p>
               </div>
             </div>
           </section>
@@ -187,20 +192,20 @@ export default function TermsOfServicePage() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-[#155DFC] text-white text-xs font-bold">
                 5
               </span>
-              የተማሪዎች ስነ-ምግባር (Student Code of Conduct)
+              ተገቢ አጠቃቀምና ስነ-ምግባር (Acceptable Use &amp; Safety Disclaimer)
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-              Hello Technology Training promotes a culture of mutual respect, teamwork, and professional ethics. Harassment, disruption of classes, academic dishonesty, or discrimination of any kind is strictly prohibited and grounds for immediate dismissal without refund.
+              Users must interact respectfully across inquiry forms, support channels, and our AI educational advisor. Attempting to bypass payment verification, forge certificates, or interfere with platform security will result in immediate account suspension. Additionally, always follow proper ESD, electrical isolation, and thermal safety precautions when applying repair techniques from our tutorials and manuals on live hardware.
             </p>
           </section>
 
           {/* Contact Box */}
           <section className="rounded-3xl border border-blue-500/20 bg-blue-50/50 dark:bg-blue-950/20 p-6 sm:p-8">
             <h2 className="text-base font-bold text-foreground mb-2">
-              Questions Regarding Terms or Academic Regulations?
+              Questions Regarding Terms or Platform Services?
             </h2>
             <p className="text-xs text-muted-foreground">
-              Contact our admissions and academic affairs department during working hours (Monday – Saturday, 8:30 AM – 6:00 PM):
+              Contact our support and admissions team ({schoolConfig.businessHours}):
             </p>
             <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium">
               <a

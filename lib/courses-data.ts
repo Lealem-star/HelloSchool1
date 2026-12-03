@@ -33,7 +33,8 @@ export const STATIC_COURSE_CATEGORIES: string[] = [
   "Networking & IT",
   "Digital Media & Animation",
   "Software & Programming",
-  "Industrial Maintenance"
+  "Industrial Maintenance",
+  "Language Training"
 ]
 
 export const STATIC_COURSES: PublicCourse[] = [
@@ -111,7 +112,7 @@ export const STATIC_COURSES: PublicCourse[] = [
   {
     "id": "tv-repair",
     "slug": "tv-repair",
-    "title": "የቴሌቪዥንና ሌሎችም ጥገና ስልጠና (TV and Other Maintenance Training)",
+    "title": "የቴሊቪዥንና የኤሌክትሮኒክስ ስልጠና (TV and Electronics Training)",
     "category": "TV and Other Devices",
     "level": "Beginner to Intermediate",
     "description": "የኤልኢዲ፣ ኤልሲዲ እና ስማርት ቴሌቪዥኖች፣ ፓወር ቦርድ (SMPS)፣ ባክላይት ድራይቨር፣ ቲ-ኮን ቦርድ እና የቤት ውስጥ ኤሌክትሮኒክስ ጥገና። Comprehensive troubleshooting for LED, LCD, smart TVs, SMPS boards, and home electronics.",
@@ -672,5 +673,93 @@ export const STATIC_COURSES: PublicCourse[] = [
     "duration": "4 Months (Aligned with COC Industrial Electrical Machines & Drives)",
     "price": "2699 Birr (Full Access)",
     "image": "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "id": "graphics-design",
+    "slug": "graphics-design",
+    "title": "የግራፊክስ ስልጠና (Graphics Design Training)",
+    "category": "Digital Media & Animation",
+    "level": "Beginner to Intermediate",
+    "description": "በአዶቤ ፎቶሾፕ፣ ኢለስትሬተር እና ዘመናዊ የዲዛይን መሣሪያዎች የብራንዲንግ፣ የማስታወቂያ ፖስተሮች፣ የሎጎ እና የዲጂታል አርት ዲዛይን ተግባራዊ ስልጠና። Practical graphic design training covering Adobe Photoshop, Illustrator, branding, posters, and digital artwork.",
+    "icon": "Monitor",
+    "skills": [
+      "Adobe Photoshop photo retouching & compositing",
+      "Adobe Illustrator vector logo & brand identity design",
+      "Print, banner, and social media layout design",
+      "Color theory, typography & visual storytelling"
+    ],
+    "syllabus": [
+      {
+        "title": "Module 1: Visual Design Foundations & Adobe Photoshop",
+        "duration": "3 Weeks",
+        "description": "Color theory, typography, layer masking, retouching, and social media creatives.",
+        "lessons": [
+          "Color harmony, contrast, and typography hierarchy",
+          "Selections, masking, and non-destructive editing",
+          "Commercial poster and flyer composition"
+        ],
+        "labMilestone": "Design a complete promotional campaign poster set."
+      },
+      {
+        "title": "Module 2: Vector Branding & Adobe Illustrator",
+        "duration": "3 Weeks",
+        "description": "Logo construction, vector illustration, print preparation, and client portfolio building.",
+        "lessons": [
+          "Pen tool mastery and geometric logo grids",
+          "Business cards, banners, and print-ready exports",
+          "Client branding workflow and portfolio presentation"
+        ],
+        "labMilestone": "Deliver a complete brand identity package with logo and print templates."
+      }
+    ],
+    "audience": "Aspiring graphic designers, content creators, and printing/marketing entrepreneurs",
+    "prerequisites": "Basic computer familiarity",
+    "duration": "2 Months",
+    "price": "2499 Birr (Full Access)",
+    "image": "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "id": "language-training",
+    "slug": "language-training",
+    "title": "የቋንቋ ስልጠና (Language Training)",
+    "category": "Language Training",
+    "level": "Beginner to Advanced",
+    "description": "ለሥራ፣ ለትምህርት እና ለዕለት ተዕለት ተግባቦት የሚያግዝ የንግግር፣ የማዳመጥ፣ የንባብ እና የጽሑፍ የቋንቋ ክህሎት ማዳበሪያ ስልጠና። Practical language training focused on speaking fluency, listening comprehension, reading, and professional communication.",
+    "icon": "BookOpen",
+    "skills": [
+      "Conversational speaking & pronunciation fluency",
+      "Listening comprehension & vocabulary building",
+      "Professional & workplace communication",
+      "Reading comprehension & structured writing"
+    ],
+    "syllabus": [
+      {
+        "title": "Module 1: Core Grammar, Vocabulary & Speaking Confidence",
+        "duration": "4 Weeks",
+        "description": "Everyday dialogues, pronunciation drills, and active listening exercises.",
+        "lessons": [
+          "Sentence structure and everyday expressions",
+          "Guided conversation and pronunciation practice",
+          "Listening drills and practical vocabulary"
+        ],
+        "labMilestone": "Deliver a 5-minute interactive conversation and Q&A session."
+      },
+      {
+        "title": "Module 2: Workplace & Technical Communication",
+        "duration": "4 Weeks",
+        "description": "Professional correspondence, reading technical guides, and presentation skills.",
+        "lessons": [
+          "Workplace communication and customer service dialogues",
+          "Reading technical manuals and instructions",
+          "Structured writing and presentation skills"
+        ],
+        "labMilestone": "Complete a practical spoken and written proficiency assessment."
+      }
+    ],
+    "audience": "Students, technicians, and professionals improving communication skills",
+    "prerequisites": "No prior experience required",
+    "duration": "2 Months",
+    "price": "1999 Birr (Full Access)",
+    "image": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=85"
   }
 ]

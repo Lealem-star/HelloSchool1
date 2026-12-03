@@ -52,12 +52,12 @@ export function HomePageClient({
 
 
   const whyChooseUsUsps = [
-    isAm ? 'የግል የተሟላ የላብራቶሪ ወንበር' : 'Dedicated 1:1 Lab Workstation',
-    isAm ? 'የኮምፖነንት ደረጃ እና ማይክሮ-ሶልደሪንግ ጥገና' : 'Micro-Soldering & Schematic Diagnostics',
-    isAm ? 'መንግስታዊ እውቅና እና የCOC ብቃት ማረጋገጫ' : 'Accredited TVET & National COC Readiness',
-    isAm ? 'በእውነተኛ የደንበኞች እቃዎች ላይ የሚደረግ ልምምድ' : 'Troubleshooting Real Consumer Gear',
-    isAm ? 'የዕድሜ ልክ የዲጂታል ላይብረሪና የሰርኪውት ንድፎች' : 'Lifetime Schematics & Digital Studio Access',
-    isAm ? 'የጥገና ሱቅ መክፈቻና የስራ ፈጠራ ድጋፍ' : 'Shop Launch & Business Mentorship',
+    isAm ? 'የተሟሉ የማሰልጠኛ መሳሪያዎች መኖራቸው' : 'Complete & Modern Training Equipment',
+    isAm ? 'ምስጉንና ብቃት ያላቸው መምህራን መኖራቸው' : 'Experienced & Qualified Instructors',
+    isAm ? 'ከዘመኑ ጋር የሚሄድ የዲጂታል ላብራቶሪና ሰርኪዩት መኖሩ' : 'Modern Digital Lab & Circuit Resources',
+    isAm ? 'በአገር አቀፍ በብቸኝነት የማስተማሪያ መጽሐፍ ማሳተሙ' : 'Exclusive National Training Textbook Publication',
+    isAm ? 'ተማሪዎችን በሚገባ ባለሞያ ብቻ ሳይሆን የስራ ዕድል ፈጥሮ ማስወጣቱ' : 'Graduating Skilled Professionals & Creating Jobs',
+    isAm ? 'ክፍያችን ከምናስተምረው ሙሉ ለሙሉ በተግባርና ከዘመኑ መሳሪያዎች አንጻር ሲታይ ቀላል መሆኑ' : 'Affordable Tuition for Full Practical Lab Training',
   ]
 
   return (

@@ -1,9 +1,43 @@
 import { NextResponse } from 'next/server'
+import { promises as dns } from 'dns'
 import { getCurrentStudent } from '@/lib/student-auth'
 import prisma from '@/lib/prisma'
 import { DIGITAL_CATALOG } from '@/lib/digital-catalog'
 
 export const dynamic = 'force-dynamic'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+async function hasValidMx(domain: string): Promise<boolean> {
+  try {
+    const records = await Promise.race([
+      dns.resolveMx(domain),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2000)),
+    ])
+    return Array.isArray(records) && records.length > 0
+  } catch (err: any) {
+    // Only treat definite DNS failures as invalid; let Chapa verify on transient timeouts
+    if (err?.code === 'ENOTFOUND' || err?.code === 'ENODATA' || err?.code === 'ESERVFAIL') {
+      return false
+    }
+    return true
+  }
+}
+
+async function resolveChapaEmail(
+  rawEmail: string | null | undefined,
+  fallbackEmail: string
+): Promise<string> {
+  const candidate = (rawEmail || '').trim().toLowerCase()
+  if (!EMAIL_RE.test(candidate) || candidate.endsWith('.et')) {
+    return fallbackEmail
+  }
+  const domain = candidate.split('@')[1]
+  if (!domain || !(await hasValidMx(domain))) {
+    return fallbackEmail
+  }
+  return candidate
+}
 
 function sanitizeEthiopianPhone(phoneInput?: string | null): string {
   if (!phoneInput) return '0911000000'
@@ -124,12 +158,14 @@ export async function POST(request: Request) {
     const cleanId = resourceId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8)
     const tx_ref = `HT-${cleanId}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
 
-    // Ensure valid email for Chapa validation
-    let email = body.email || student.personalEmail || student.institutionalEmail
-    if (!email || !email.includes('@') || email.endsWith('.et')) {
-      const cleanPhone = (body.phone || student.phone || 'student').replace(/\D/g, '')
-      email = `student_${cleanPhone || 'tech'}@gmail.com`
-    }
+    // Ensure valid, DNS-deliverable email for Chapa validation
+    const cleanPhoneForEmail = (body.phone || student.phone || '').replace(/\D/g, '')
+    const fallbackId = (student.studentId || 'tech').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+    const fallbackEmail = `student_${cleanPhoneForEmail || fallbackId}@gmail.com`
+    let email = await resolveChapaEmail(
+      body.email || student.personalEmail || student.institutionalEmail,
+      fallbackEmail
+    )
 
     const [first, ...rest] = (body.fullName || student.fullName || 'Trainee Student').trim().split(/\s+/)
     const rawFirst = (first || 'Student').replace(/[^a-zA-Z0-9\-_]/g, '').slice(0, 30)
@@ -150,33 +186,46 @@ export async function POST(request: Request) {
       .trim()
       .slice(0, 50) || 'Course Enrollment'
 
-    // Call Chapa's official Transaction Initialize endpoint
-    const chapaPayload = {
-      amount: amount.toString(),
-      currency: 'ETB',
-      email,
-      first_name: firstName,
-      last_name: lastName,
-      phone_number,
-      tx_ref,
-      callback_url: `${origin}/api/chapa/callback`,
-      return_url: `${origin}/api/chapa/verify?tx_ref=${tx_ref}&resourceId=${encodeURIComponent(resourceId)}`,
-      customization: {
-        title: cleanCustomizationTitle,
-        description: cleanCustomizationDescription,
-      },
+    const callChapaInit = async (targetEmail: string) => {
+      const payload = {
+        amount: amount.toString(),
+        currency: 'ETB',
+        email: targetEmail,
+        first_name: firstName,
+        last_name: lastName,
+        phone_number,
+        tx_ref,
+        callback_url: `${origin}/api/chapa/callback`,
+        return_url: `${origin}/api/chapa/verify?tx_ref=${tx_ref}&resourceId=${encodeURIComponent(resourceId)}`,
+        customization: {
+          title: cleanCustomizationTitle,
+          description: cleanCustomizationDescription,
+        },
+      }
+      const res = await fetch('https://api.chapa.co/v1/transaction/initialize', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${chapaSecret}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+      const json = await res.json()
+      return { payload, json }
     }
 
-    const chapaResponse = await fetch('https://api.chapa.co/v1/transaction/initialize', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${chapaSecret}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(chapaPayload),
-    })
-
-    const chapaResult = await chapaResponse.json()
+    // Call Chapa's official Transaction Initialize endpoint (retry with fallback email if Chapa rejects email)
+    let { payload: chapaPayload, json: chapaResult } = await callChapaInit(email)
+    if (
+      (chapaResult.status !== 'success' || !chapaResult.data?.checkout_url) &&
+      email !== fallbackEmail &&
+      typeof chapaResult.message === 'object' &&
+      chapaResult.message !== null &&
+      'email' in chapaResult.message
+    ) {
+      email = fallbackEmail
+      ;({ payload: chapaPayload, json: chapaResult } = await callChapaInit(email))
+    }
 
     if (chapaResult.status !== 'success' || !chapaResult.data?.checkout_url) {
       let errMsg = 'Chapa initialization failed'
